@@ -12,6 +12,8 @@ import sys
 import time
 import zipfile
 
+from translations import tr
+
 import psutil
 from PIL import Image, ImageDraw
 
@@ -46,12 +48,12 @@ def save_json(path, value):
 
 
 def size(n):
-    return f"{n / 1048576:,.1f} МиБ" if n >= 1048576 else f"{n / 1024:,.0f} КиБ"
+    return f"{n / 1048576:,.1f} {tr('MiB')}" if n >= 1048576 else f"{n / 1024:,.0f} {tr('KiB')}"
 
 
 def command(code, cache, output, offline, photos, budget):
     if not ISO.fullmatch(code) or not 2 <= budget <= 32:
-        raise ValueError("Проверьте ISO-код и бюджет пакета.")
+        raise ValueError(tr('Check the ISO code and pack size.'))
     args = [str(GENERATOR), code, "--cache", str(cache), "--output", str(output),
             "--photos", "adaptive" if photos else "none", "--standard-mib", str(budget), "--ultra-mib", str(budget)]
     if offline:
@@ -84,12 +86,12 @@ def clear_cache(cache):
     cache = cache.resolve(strict=True)
     http = cache / "http"
     if not http.is_dir() or reparse(http):
-        raise ValueError("Обычная папка http кэша не найдена.")
+        raise ValueError(tr('No regular HTTP cache folder found.'))
     for child in http.iterdir():
         if reparse(child) or not child.is_dir() or not re.fullmatch(r"[0-9a-f]{64}", child.name):
-            raise ValueError("В кэше обнаружены посторонние файлы или ссылки.")
+            raise ValueError(tr('The cache contains unexpected files or links.'))
         if any(reparse(p) or not p.is_file() for p in child.iterdir()):
-            raise ValueError("В кэше обнаружены вложенные папки или ссылки.")
+            raise ValueError(tr('The cache contains nested directories or links.'))
     detached = http.with_name(f"http-studio-delete-{time.time_ns()}")
     http.rename(detached)
     shutil.rmtree(detached)
@@ -131,9 +133,9 @@ class Monitor:
         if self.last:
             for pos in (1, 2):
                 if snap[pos] is not None and self.last[pos] is not None:
-                    rates[pos-1] = size(max(0, (snap[pos]-self.last[pos])/(now-self.last[0]))) + "/с"
+                    rates[pos-1] = size(max(0, (snap[pos]-self.last[pos])/(now-self.last[0]))) + tr('/s')
         self.last = snap
-        gpu = vram = temperature = "Недоступно"
+        gpu = vram = temperature = tr('Unavailable')
         if NVIDIA:
             try:
                 query = "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu"
@@ -141,9 +143,9 @@ class Monitor:
                                               encoding="utf-8", errors="replace", timeout=2, creationflags=HIDDEN)
                 rows = [line.split(", ") for line in out.splitlines()]
                 def values(field, pattern):
-                    return " · ".join(pattern.format(*r) for r in rows if len(r)==5 and field(r)) or "Недоступно"
+                    return " · ".join(pattern.format(*r) for r in rows if len(r)==5 and field(r)) or tr('Unavailable')
                 gpu = values(lambda r:r[1].isdigit(), "{0} {1}%")
-                vram = values(lambda r:r[2].isdigit() and r[3].isdigit(), "{2}/{3} МиБ")
+                vram = values(lambda r:r[2].isdigit() and r[3].isdigit(), tr('{2}/{3} MiB'))
                 temperature = values(lambda r:r[4].isdigit(), "{4} °C GPU")
             except (OSError, subprocess.SubprocessError):
                 pass
@@ -152,7 +154,7 @@ class Monitor:
                 sensors = [f"{t.label or name} {t.current:g} °C"
                            for name, group in psutil.sensors_temperatures().items() for t in group]
                 if sensors:
-                    temperature = " · ".join(sensors + ([] if temperature=="Недоступно" else [temperature]))
+                    temperature = " · ".join(sensors + ([] if temperature==tr('Unavailable') else [temperature]))
             except (NotImplementedError, OSError):
                 pass
         disks = []
@@ -160,9 +162,9 @@ class Monitor:
             if path.anchor not in [name for name, _ in disks]:
                 try:
                     d = shutil.disk_usage(path.anchor)
-                    disks.append((path.anchor, f"{size(d.used)} занято · {size(d.free)} свободно"))
+                    disks.append((path.anchor, f"{size(d.used)} {tr('used')} · {size(d.free)} {tr('free')}"))
                 except OSError:
-                    disks.append((path.anchor, "Недоступно"))
+                    disks.append((path.anchor, tr('Unavailable')))
         return [f"{cpu:.0f}%", f"{mem.percent:.0f}% · {size(mem.used)} / {size(mem.total)}",
                 gpu, vram, temperature, rates[1], rates[0], "   |   ".join(n + " " + v for n,v in disks)]
 
@@ -178,7 +180,7 @@ def preview(folder, code, mode):
             if owner not in archives:
                 zip_path = (folder / packs[owner]["archive"]).resolve()
                 if zip_path.parent != folder.resolve():
-                    raise ValueError("Архив находится вне каталога пакетов.")
+                    raise ValueError(tr('The archive is outside the package folder.'))
                 archives[owner] = close.enter_context(zipfile.ZipFile(zip_path))
             return archives[owner].read(asset["path"])
 
@@ -217,7 +219,7 @@ def preview(folder, code, mode):
         index, level = min(available,key=lambda p: abs(p[1]["columns"]*p[1]["rows"]-6))
         tile = 160
         if level["columns"] * level["rows"] > 200:
-            raise ValueError("Слишком много тайлов для локального обзора.")
+            raise ValueError(tr('Too many tiles for local preview.'))
         result = Image.new("RGBA",(level["columns"]*tile,level["rows"]*tile),"#0a1721")
         for cell in level["files"][mode]:
             path=f"{index}/{cell}.webp"
@@ -269,11 +271,16 @@ def adaptive_preview(catalog, pack, packs, country, mode, payload):
     return result
 
 
-def countries():
+def countries(language="en"):
     """Read country names and codes from Windows without bundling a database."""
     import ctypes as c
     api = c.WinDLL("kernel32")
     result = {}
+    try:
+        display = c.CDLL("icu").uloc_getDisplayCountry
+        display.argtypes = [c.c_char_p, c.c_char_p, c.c_wchar_p, c.c_int, c.POINTER(c.c_int)]
+    except (OSError, AttributeError):
+        display = None
 
     @c.WINFUNCTYPE(c.c_int, c.c_long)
     def collect(geo):
@@ -284,6 +291,11 @@ def countries():
             return ""
         code, alpha3, name = field(4), field(5), field(8)
         if ISO.fullmatch(code) and re.fullmatch("[A-Z]{3}", alpha3) and name and code != "XX":
+            if display:
+                buf, error = c.create_unicode_buffer(256), c.c_int()
+                display(("und_"+code).encode(), language.encode(), buf, len(buf), c.byref(error))
+                if error.value <= 0 and buf.value and buf.value != code:
+                    name = buf.value
             result[code] = dict(iso=code, iso3=alpha3, name=name)
         return 1
 

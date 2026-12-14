@@ -75,3 +75,52 @@ class ReleaseTests(unittest.TestCase):
 
     def test_catalog(self):
         self.assertIn("MT",{row["iso"] for row in ui.countries()})
+
+    def test_translation_coverage(self):
+        import ast
+        from translations import set_language, tr, history_status
+        self.addCleanup(set_language, "en")
+        self.assertEqual(set_language("unknown"), "en")
+        self.assertEqual(history_status("Ошибка (1)"), "Failed (1)")
+        set_language("ru")
+        self.assertEqual(history_status("Complete"), "Готово")
+        for module in ("studio.py", "studio_backend.py"):
+            tree = ast.parse(Path(__file__).with_name(module).read_text("utf8"))
+            for call in ast.walk(tree):
+                if isinstance(call, ast.Call) and getattr(call.func, "id", "") == "tr":
+                    self.assertTrue(tr(ast.literal_eval(call.args[0])))
+
+    def test_language_switch(self):
+        import tkinter as tk
+        from studio import Studio
+        from translations import set_language
+        self.addCleanup(set_language, "en")
+        root = tk.Tk()
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        demo(self.root/"maps/island/packages")
+        ui.save_json(self.root/"settings.json", {"output":str(self.root/"maps")})
+        with patch.object(Studio, "monitor", return_value=None):
+            app = Studio(root, self.root)
+        root.update()
+        self.assertEqual(app.tabs.tab(0, "text"), "Generate")
+        app.chosen.add("MT")
+        app.enqueue()
+        app.tabs.select(2)
+        app.map_mode.current(1)
+        app.language_box.current(1)
+        app.language_box.event_generate("<<ComboboxSelected>>")
+        root.update()
+        self.assertEqual(app.tabs.tab(2, "text"), "Карты")
+        self.assertEqual(app.tabs.index("current"), 2)
+        self.assertEqual(app.map_mode.get(), "Средняя")
+        self.assertEqual(app.artifacts[app.map_choice.get()][1], "island")
+        self.assertEqual(list(app.jobs), ["MT"])
+        self.assertEqual(ui.read_json(self.root/"settings.json")["language"], "ru")
+        self.assertEqual(app.settings()["language"], "ru")
+        app.language_box.current(0)
+        app.switch_language()
+        root.update()
+        self.assertEqual(app.map_mode.get(), "Medium")
+        self.assertEqual(app.settings()["language"], "en")
+        self.assertTrue(app.offline.get())

@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-VERSION = "0.1.0-rc.1"
+VERSION = "0.1.0-rc.2-dev"
 ROOT = Path(__file__).resolve().parent
 FILES = """
 .gitattributes .gitignore .github/workflows/test.yml
@@ -12,7 +12,7 @@ FILES = """
 LICENSE OSS_APPLICATION.md README.md ROADMAP.md SECURITY.md THIRD_PARTY.md
 demo.py docs/island.png docs/queue.png geo-providers.json geo_builder.py
 geo_imagery.py geo_sources.py release.py requirements.txt studio.py
-studio_backend.py test_release.py tiles.py world_builder.py
+studio_backend.py test_release.py tiles.py translations.py world_builder.py
 """.split()
 
 

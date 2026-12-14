@@ -1,10 +1,16 @@
 # World Builder Studio
 
-**Luminovex · 0.1.0-rc.1 · Windows x64 · Python 3.12**
+**Luminovex · 0.1.0-rc.2-dev · Windows x64 · Python 3.12**
 
-Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The interface is in Russian. The demo works without a network connection after setup.
+Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The development branch includes English and Russian. The published [first release candidate](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.1.0-rc.1) has a Russian UI. The demo works without a network connection after setup.
 
 ![High detail preview of the fictional island](docs/island.png)
+
+## Interface language
+
+For the bilingual version, [download main](https://github.com/Luminovex/world-builder-studio/archive/refs/heads/main.zip). English is the default. Use the selector at the top right to switch to **Русский** and back while idle. Studio remembers the choice. Country names use Windows language data with a system fallback. Raw logs and provider messages keep their original language.
+
+Для русского интерфейса выберите **Русский** в правом верхнем углу после завершения активного задания. Выбор сохранится при следующем запуске.
 
 ## Install and try it
 
@@ -19,13 +25,13 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe studio.py
 ```
 
-The demo renders a fictional island with a lake, roads, land cover and relief. It replaces its own sample files under `output/island/packages`. Expect a SHA-256 string and a verified `wb_island_standard` package. In **Карты** (Maps), select **Island** and switch between **Минимальная** (vector), **Средняя** and **Высокая** (tiles). Click **Проверить SHA‑256** to verify. If you changed the output directory, select the repository's output folder in **Ресурсы** (Resources).
+The demo renders a fictional island with a lake, roads, land cover and relief. It replaces its own sample files under `output/island/packages`. Expect a SHA-256 string and a verified `wb_island_standard` package. In **Maps**, select **Island** and switch between **Low** (vector), **Medium** and **High** (tiles). Click **Verify SHA-256** to verify. If you changed the output directory, select the repository's output folder in **Resources**.
 
 ## Generate a country
 
 ![Studio generation queue](docs/queue.png)
 
-In **Генерация**, search by ISO code, select countries with Ctrl or Shift and click **Добавить в очередь**. The GUI starts offline on first use. Clear **Офлайн** to populate the cache, leave imagery off and choose **Запустить очередь**. Review **История** for job logs. The country list comes from Windows and does not guarantee source coverage.
+In **Generate**, search by ISO code, select countries with Ctrl or Shift and click **Add to queue**. The GUI starts offline on first use. Clear **Offline** to populate the cache, leave imagery off and choose **Start queue**. Review **History** for job logs. The country list comes from Windows and does not guarantee source coverage.
 
 The CLI uses the network unless you specify `--offline`. These commands request Malta once, then reuse the same cache with a fresh destination.
 
