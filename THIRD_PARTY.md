@@ -1,0 +1,34 @@
+# Third-party materials
+
+The source ZIP contains no dependency wheels, map datasets, satellite pixels, flag collection or downloaded cache. The two screenshots show the desktop application with Windows country names and an original synthetic example. Dependencies are installed separately. See requirements.txt for exact versions and Windows wheel hashes.
+
+## Python distributions
+
+License identifiers below come from the selected wheel metadata. Review the notices inside the exact wheels before making a binary bundle.
+
+| Packages | Declared terms |
+| --- | --- |
+| affine, click, psutil, rasterio, shapely | BSD-3-Clause |
+| attrs, pyogrio, pyparsing, pyproj | MIT |
+| certifi | MPL-2.0 |
+| packaging | Apache-2.0 OR BSD-2-Clause |
+| Pillow | MIT-CMU |
+| NumPy | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+
+Python and Tcl/Tk are supplied by the user. Native libraries including GDAL, GEOS and PROJ can have additional notices. This review covers source distribution only.
+
+## Runtime data
+
+Source metadata in the manifest is a starting point. Before sharing a generated map, record the exact source versions, check each license, retain notices, link applicable terms and document modifications. The application does not automatically produce all required notices.
+
+| Layer | Review before distributing output |
+| --- | --- |
+| [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | Public domain. Acknowledge the project where practical. |
+| [GeoNames](https://www.geonames.org/export/) | CC BY. Credit GeoNames for country metadata and populated places and check the dump terms. |
+| [geoBoundaries](https://www.geoboundaries.org/) | Check the particular boundary record and credit geoBoundaries and its sources. The default filter accepts a limited set of license labels. Other records can carry database obligations. |
+| [ESA WorldCover](https://esa-worldcover.org/en/data-access) | CC BY 4.0. Use the official 2021 attribution and mark changes. |
+| [Copernicus DEM GLO-90](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf) | Product-specific terms. Copy the complete applicable adapted-data notice from the GLO-90 section into the final credits. |
+| [Sentinel-2 mosaics](https://source.coop/tge-labs/sentinel-2-quarterly-cloudless-mosaics) | Optional. Follow the linked Copernicus legal notice, year and modification requirements. |
+| Regional orthophotos | No active providers shipped. Verify service access, caching and derivative redistribution separately for each proposed provider. |
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies only where specified by the source. Do not assume MIT applies to generated geographic content.
