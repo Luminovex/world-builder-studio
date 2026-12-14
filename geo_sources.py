@@ -40,6 +40,9 @@ def source_id(url):
     return (urlsplit(url).hostname or "source") + " #" + hashlib.sha256(url.encode()).hexdigest()[:12]
 
 
+import progress
+from urllib.parse import urlsplit
+
 class Cache:
     def __init__(self, root, offline, limit):
         self.root=Path(root)
@@ -64,13 +67,21 @@ class Cache:
         if allowance<1:
             raise SourceUnavailable("Source transfer budget exhausted")
         request=Request(url,headers={"User-Agent":"WorldBuilderStudio/0.1","Accept-Encoding":"identity",**(headers or {})})
+        progress.transfer(urlsplit(url).hostname,0)
         with urlopen(request,timeout=20) as response:
             if expected and response.status not in expected:
                 raise SourceUnavailable("The provider did not honor the bounded byte-range request")
             length=response.headers.get("Content-Length")
             if length and int(length)>allowance:
                 raise SourceUnavailable("Provider response exceeds the source transfer budget")
-            payload=response.read(allowance)
+            chunks=bytearray()
+            while len(chunks)<allowance:
+                part=response.read(min(65536, allowance-len(chunks)))
+                if not part:
+                    break
+                chunks.extend(part)
+                progress.transfer(urlsplit(url).hostname,len(part))
+            payload=bytes(chunks)
             self.downloaded+=len(payload)
             self.remaining-=len(payload)
             if length and len(payload)!=int(length):

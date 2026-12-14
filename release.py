@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 ROOT = Path(__file__).resolve().parent
 FILES = """
 .gitattributes .gitignore .github/workflows/test.yml
@@ -11,9 +11,9 @@ FILES = """
 .github/PULL_REQUEST_TEMPLATE.md AGENTS.md CHANGELOG.md CONTRIBUTING.md
 LICENSE OSS_APPLICATION.md README.md ROADMAP.md SECURITY.md THIRD_PARTY.md
 windows/Launcher.cs windows/build.ps1 windows/payload.py windows/studio.ico
-docs/index.html docs/mark.png docs/mark.svg docs/terrain.svg docs/walkthrough.mp4
+docs/korea.png docs/map-credits.txt docs/index.html docs/mark.png docs/mark.svg docs/terrain.svg docs/walkthrough.mp4
 demo.py docs/island.png docs/queue.png geo-providers.json geo_builder.py
-geo_imagery.py geo_sources.py release.py requirements.txt studio.py
+geo_imagery.py geo_sources.py release.py requirements.txt studio.py workspace.py progress.py
 studio_backend.py test_release.py tiles.py translations.py world_builder.py
 """.split()
 

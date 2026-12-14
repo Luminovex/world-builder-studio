@@ -1,6 +1,7 @@
 """Vector paths and WebP tile rendering."""
 from io import BytesIO
 import hashlib
+import progress
 import math
 from math import ceil, floor
 import zipfile
@@ -140,10 +141,12 @@ def compile_tiles(output,src_crs,bounds,labels,dem,land,water,roads,buildings,le
             pixels=np.array(bitmap)
             pixels[~inside]=ImageColor.getrgb(palette["outside"])
             bitmap=Image.fromarray(pixels)
+            progress.frame(bitmap)
             folder=output/mode/str(index)
             folder.mkdir(parents=True,exist_ok=True)
             available=[]
             for row in range(rows):
+                progress.emit(mode,row,rows,index+1,len(levels))
                 for col in range(columns):
                     x,y=col*TILE,row*TILE
                     if not inside[y:y+TILE,x:x+TILE].any():
@@ -151,6 +154,7 @@ def compile_tiles(output,src_crs,bounds,labels,dem,land,water,roads,buildings,le
                     name=f"{col}-{row}"
                     bitmap.crop((x,y,x+TILE,y+TILE)).save(folder/(name+".webp"),quality=86,method=4)
                     available.append(name)
+            progress.emit(mode,rows,rows,index+1,len(levels))
             files.append((mode,available))
         summaries.append({"density":resolution,"columns":columns,"rows":rows,"files":dict(files)})
     return {"west":west,"north":north,"tile":TILE,"levels":summaries}
@@ -175,6 +179,7 @@ def archive(dest,identifier,mode,rgb,transform,bounds,clip,densities,source,area
             image=Image.fromarray(pixels)
             names=[]
             for row in range(rows):
+                progress.emit("imagery",row,rows,index+1,len(densities))
                 for col in range(columns):
                     x,y=col*TILE,row*TILE
                     if not valid[y:y+TILE,x:x+TILE].any():

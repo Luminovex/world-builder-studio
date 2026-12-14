@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Build and view a country in one workspace with live render previews, stage counters and source coverage.
+- Pan, zoom, draw and adjust the image, then render a separate PNG. Edits last for the current session.
+- Explain how to recover from missing offline inputs.
+
 ## 0.1.0 (2026-12-14)
 
 First stable release for the standard map workflow on Windows x64. Satellite generation remains experimental.

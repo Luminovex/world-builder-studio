@@ -25,11 +25,15 @@ from shapely import from_wkb, make_valid, transform, union_all
 from shapely.errors import ShapelyError
 from shapely.geometry import Point, box, mapping, shape
 
+import progress
 from tiles import compile_tiles, flattened_path
+import progress
 from tiles import archive
+import progress
 from tiles import map_style, parts
 from geo_sources import Cache, MIB, SourceUnavailable, dump, warp_window
 from geo_imagery import generate_imagery
+import progress
 from tiles import COLORS
 from world_builder import build, verify
 
@@ -181,7 +185,8 @@ def terrain(cache,land,native,crs,bounds,size,report,sources):
     for name,spacing,data,method,fill in (("landCover",3,raw,Resampling.nearest,0),("elevation",1,dem,Resampling.bilinear,np.nan)):
         cells=list(grid_cells(land,spacing))
         count_limit=36
-        for lat,lon in cells[:count_limit]:
+        for n,(lat,lon) in enumerate(cells[:count_limit]):
+            progress.emit(name,n,min(len(cells),count_limit))
             directory=coord(lat,"lat")+coord(lon,"lon")
             url=WC.format(tile=directory) if name=="landCover" else DEM.format(
                 stem=f"Copernicus_DSM_COG_30_{coord(lat,'lat')}_00_{coord(lon,'lon')}_00_DEM")
@@ -196,6 +201,7 @@ def terrain(cache,land,native,crs,bounds,size,report,sources):
                 report["missing"].append({"layer":name,"tile":directory,"reason":str(error)[:350]})
                 if cache.remaining<=0:
                     break
+        progress.emit(name,min(len(cells),count_limit),min(len(cells),count_limit))
         if len(cells)>count_limit:
             report["missing"].append({"layer":name,"reason":f"{len(cells)-count_limit} cells exceed the per-layer cell limit"})
         valid=np.isfinite(data) if name=="elevation" else data!=0
@@ -383,7 +389,9 @@ def generate(args,target):
             tiles.update(vector=vector,colors={mode:{"outside":map_style(mode,True)["outside"]} for mode in ("low","medium","high")},
                          ink={name:low[name] for name in ("land","border","water","water_edge","road")})
             dump(target/"map.json",tiles)
+            progress.emit("pack")
             build(target/"recipe.json",target/"packages")
+            progress.emit("verify")
             result=verify(target/"packages")
             standard=result["packs"][f"wb_{identifier}_standard"]["bytes"]
             if standard<=budget:

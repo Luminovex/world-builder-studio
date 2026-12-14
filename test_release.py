@@ -106,8 +106,9 @@ class ReleaseTests(unittest.TestCase):
         ui.save_json(self.root/"settings.json", {"output":str(self.root/"maps")})
         with patch.object(Studio, "monitor", return_value=None):
             app = Studio(root, self.root)
+        self.addCleanup(app.reader.shutdown)
         root.update()
-        self.assertEqual(app.tabs.tab(0, "text"), "Generate")
+        self.assertEqual(app.tabs.tab(0, "text"), "Workspace")
         app.chosen.add("MT")
         app.enqueue()
         app.tabs.select(2)
@@ -115,7 +116,7 @@ class ReleaseTests(unittest.TestCase):
         app.language_box.current(1)
         app.language_box.event_generate("<<ComboboxSelected>>")
         root.update()
-        self.assertEqual(app.tabs.tab(2, "text"), "Карты")
+        self.assertEqual(app.tabs.tab(2, "text"), "Подробности")
         self.assertEqual(app.tabs.index("current"), 2)
         self.assertEqual(app.map_mode.get(), "Средняя")
         self.assertEqual(app.artifacts[app.map_choice.get()][1], "island")
@@ -128,6 +129,15 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(app.map_mode.get(), "Medium")
         self.assertEqual(app.settings()["language"], "en")
         self.assertTrue(app.offline.get())
+
+    def test_non_destructive_render(self):
+        from workspace import compose
+        from PIL import Image
+        source = Image.new("RGB", (120,80), "#606060")
+        image = compose(source, (50,100,100), [[(.1,.5),(.9,.5)]])
+        self.assertEqual(image.getpixel((60,40)), (255,210,103))
+        self.assertEqual(image.getpixel((0,0)), (48,48,48))
+        self.assertEqual(source.getpixel((60,40)), (96,96,96))
 
     def test_credit_inventory(self):
         from world_builder import export_credits

@@ -36,3 +36,7 @@ Source metadata in the manifest is a starting point. Before sharing a generated 
 | Regional orthophotos | No active providers shipped. Verify service access, caching and derivative redistribution separately for each proposed provider. |
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies only where specified by the source. Do not assume MIT applies to generated geographic content.
+
+## South Korea presentation
+
+The [video and screenshots](docs/map-credits.txt) show a rendered map. They include modified data under the [Copernicus DEM terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the notices with these media. No source datasets are bundled.

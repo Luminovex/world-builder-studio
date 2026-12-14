@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("World Builder Studio")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 [assembly: AssemblyCompany("Luminovex")]
 
 static class StudioLauncher {
@@ -41,7 +41,7 @@ static class StudioLauncher {
         status("Downloading the private Python runtime from GitHub...");
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         using (var client = new WebClient()) {
-            client.Headers.Add("User-Agent", "WorldBuilderStudio/0.1.0");
+            client.Headers.Add("User-Agent", "WorldBuilderStudio/0.2.0");
             client.DownloadFile(Runtime,archive);
         }
         using (var hash = SHA256.Create())
@@ -70,7 +70,7 @@ static class StudioLauncher {
         try {
             if (!Environment.Is64BitOperatingSystem) throw new Exception("Windows x64 required.");
             string root=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"WorldBuilderStudio");
-            string dest=Path.Combine(root,"app-0.1.0");
+            string dest=Path.Combine(root,"app-0.2.0");
             Directory.CreateDirectory(root);
             using (var mutex=new Mutex(false,"Local\\Luminovex.WorldBuilderStudio.Setup.010")) {
                 try { if (!mutex.WaitOne(0)) throw new Exception("Another setup is running."); }
@@ -90,7 +90,13 @@ static class StudioLauncher {
                                     phase=msg;
                                     if (!test) form.Invoke((Action)delegate { label.Text=msg; });
                                 });
-                                Directory.Move(temp,dest);
+                                // Windows scanners can hold a newly installed runtime briefly.
+                                for (int attempt=0; ; attempt++) {
+                                    try { Directory.Move(temp,dest); break; }
+                                    catch (IOException) { if (attempt>=30 || Directory.Exists(dest)) throw; }
+                                    catch (UnauthorizedAccessException) { if (attempt>=30) throw; }
+                                    Thread.Sleep(400);
+                                }
                             } catch (Exception ex) { failure=ex; }
                             finally {
                                 if (!test) form.BeginInvoke((Action)delegate { form.Close(); });

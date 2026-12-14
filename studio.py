@@ -19,7 +19,10 @@ from translations import LANGUAGES, history_status, set_language, tr
 BG,PANEL,EDGE,FG,MUTED,ACCENT="#091520","#112434","#234052","#e0edef","#9ab5c2","#69e3ce"
 
 
-class Studio:
+from workspace import Workspace
+import json
+
+class Studio(Workspace):
     def __init__(self,root,state=b.STATE):
         self.root,self.state=root,state
         root.title("World Builder Studio")
@@ -87,7 +90,7 @@ class Studio:
                           selectmode="extended" if tree else "browse")
         if tree:
             view.heading("#0",text=tr('Country'))
-            view.column("#0",width=216)
+            view.column("#0",width=170)
         for name,width in zip(cols,widths):
             view.heading(name,text=name)
             view.column(name,width=width,minwidth=45,stretch=name==cols[-1] and not tree)
@@ -122,7 +125,7 @@ class Studio:
         code = list(LANGUAGES)[self.language_box.current()]
         if code == self.language:
             return
-        if self.active or self.maintenance:
+        if self.active or self.maintenance or getattr(self,"saving",False):
             self.language_box.set(LANGUAGES[self.language])
             messagebox.showinfo("World Builder Studio",
                 tr("Wait for the current task to finish before switching languages."), parent=self.root)
@@ -141,6 +144,8 @@ class Studio:
             return
         self.language = set_language(code)
         self.displayed_sources = None
+        if self.redraw_id:
+            self.root.after_cancel(self.redraw_id)
         self.shell.destroy()
         self.stage.set(tr("Ready"))
         self.clock.set("00:00")
@@ -179,36 +184,9 @@ class Studio:
         self.label(header,VERSION,foreground=MUTED,font=("Consolas",10)).pack(side="right")
         self.tabs=ttk.Notebook(shell);self.tabs.pack(fill="both",expand=True)
         job,res,maps,history=[ttk.Frame(self.tabs,padding=12) for _ in range(4)]
-        for page,title in zip((job,res,maps,history),(tr('Generate'),tr('Resources'),tr('Maps'),tr('History'))):
+        for page,title in zip((job,res,maps,history),(tr('Workspace'),tr('Resources'),tr('Details'),tr('History'))):
             self.tabs.add(page,text=title)
-        split=ttk.Panedwindow(job,orient="horizontal");split.pack(fill="both",expand=True)
-        left=ttk.Frame(split,padding=(0,0,12,0));right=ttk.Frame(split)
-        split.add(left,weight=1);split.add(right,weight=3)
-        self.label(left,tr('Countries'),font=("Segoe UI Semibold",13)).pack(anchor="w")
-        ttk.Entry(left,textvariable=self.query).pack(fill="x",pady=7)
-        self.label(left,tr('Search by name or ISO code'),foreground=MUTED).pack(anchor="w")
-        self.catalog=self.table(left,("ISO",),(83,),12,tree=True)
-        self.catalog.bind("<<TreeviewSelect>>",self.selection)
-        self.catalog.bind("<Double-Button-1>",lambda _:self.enqueue())
-        self.count=self.label(left,"",foreground=MUTED)
-        self.count.pack(anchor="w")
-        ttk.Button(left,text=tr('Add to queue'),command=self.enqueue).pack(fill="x",pady=(5,0))
-        bar=ttk.Frame(right);bar.pack(fill="x")
-        self.label(bar,textvariable=self.stage,foreground=ACCENT,font=("Segoe UI Semibold",13)).pack(side="left")
-        self.label(bar,textvariable=self.clock,font=("Consolas",13)).pack(side="right")
-        options=ttk.Frame(right);options.pack(fill="x",pady=(7,0))
-        ttk.Checkbutton(options,text=tr('Offline'),variable=self.offline).pack(side="left")
-        ttk.Checkbutton(options,text=tr('Satellite and aerial imagery'),variable=self.photos).pack(side="left",padx=12)
-        self.label(options,tr('Pack limit (MiB)')).pack(side="left")
-        ttk.Entry(options,textvariable=self.budget,width=5).pack(side="left",padx=6)
-        self.queue_table=self.table(right,("ISO",tr('Status')),(70,440),4)
-        actions=ttk.Frame(right);actions.pack(fill="x",pady=6)
-        self.run_button=ttk.Button(actions,style="Action.TButton",text=tr('Start queue'),command=self.run)
-        self.run_button.pack(side="left")
-        self.stop_button=ttk.Button(actions,text=tr('Stop'),command=self.request_stop,state="disabled")
-        self.stop_button.pack(side="left",padx=8)
-        ttk.Button(actions,text=tr('Clear pending'),command=self.clear_queue).pack(side="right")
-        self.log=self.text(right,9)
+        self.workspace(job,maps)
         for title,var in ((tr('Cache and source data'),self.cache),(tr('Map output folder'),self.output)):
             row=ttk.Frame(res);row.pack(fill="x",pady=5)
             self.label(row,title,width=24).pack(side="left")
@@ -221,19 +199,6 @@ class Studio:
         ttk.Button(options,text=tr('Clear cache…'),command=self.confirm_clear).pack(side="right")
         self.sources=self.table(res,(tr('Status'),tr('Downloaded'),tr('Source')),(110,95,650),12)
         self.sources.bind("<Double-Button-1>",self.copy_source)
-        actions=ttk.Frame(maps);actions.pack(fill="x")
-        self.map_choice=ttk.Combobox(actions,state="readonly",width=36)
-        self.map_choice.pack(side="left")
-        self.map_mode=ttk.Combobox(actions,state="readonly",values=list(self.modes),width=16)
-        self.map_mode.set(tr('High'));self.map_mode.pack(side="left",padx=7)
-        for box in (self.map_choice,self.map_mode):
-            box.bind("<<ComboboxSelected>>",lambda _:self.load_map())
-        ttk.Button(actions,text=tr('Open folder'),command=self.open_map).pack(side="right")
-        ttk.Button(actions,text=tr('Verify SHA-256'),command=self.verify_map).pack(side="right",padx=6)
-        ttk.Button(actions,text=tr('Find maps'),command=self.scan).pack(side="right")
-        self.picture=self.label(maps,tr('Select a map'),anchor="center")
-        self.picture.pack(fill="both",expand=True,pady=8)
-        self.map_info=self.text(maps,6)
         self.history_table=self.table(history,(tr('Date'),"ISO",tr('Outcome'),tr('Duration'),tr('Output')),(155,62,115,75,410),10)
         self.history_table.bind("<<TreeviewSelect>>",lambda _:self.history_log())
         tools=ttk.Frame(history)
@@ -241,7 +206,7 @@ class Studio:
         ttk.Button(tools,text=tr('Open job folder'),command=self.open_history).pack(side="left")
         ttk.Button(tools,text=tr("Retry in new folder"),command=self.retry).pack(side="left",padx=6)
         self.history_text=self.text(history,8)
-        meter=ttk.Frame(shell,padding=(0,10,0,0));meter.pack(fill="x")
+        meter=ttk.Frame(res,padding=(0,10,0,0));meter.pack(fill="x",before=self.sources.master)
         self.metrics=[]
         for i,title in enumerate(("CPU",tr('RAM'),"GPU","VRAM",tr('Sensors'),tr('Network ↓'),tr('Disk R+W'),tr('Storage'))):
             row,col=divmod(i,4)
@@ -279,6 +244,7 @@ class Studio:
         self.queue_view()
 
     def queue_view(self):
+        self.pending.set(tr("Pending")+" · "+str(len(self.jobs)))
         self.queue_table.delete(*self.queue_table.get_children())
         if self.active:
             self.queue_table.insert("", "end",values=(self.active["code"],tr('Running')))
@@ -292,6 +258,10 @@ class Studio:
         return {k:getattr(self,k).get() for k in ("cache","output","offline","photos","budget")} | {"language":self.language}
 
     def run(self):
+        if not self.jobs and not self.active:
+            self.enqueue()
+            if not self.jobs:
+                self.stage.set(tr("Select a country first"))
         if self.active or self.maintenance or not self.jobs:
             return
         try:
@@ -337,7 +307,7 @@ class Studio:
 
     def next_job(self):
         if not self.jobs or self.cancel.is_set():
-            self.stage.set(tr('Queue stopped') if self.cancel.is_set() else tr('Queue complete'))
+            if self.cancel.is_set(): self.stage.set(tr("Queue stopped"))
             self.run_button.state(["!disabled"]);self.stop_button.state(["disabled"])
             self.queue_view()
             if self.closing:
@@ -352,6 +322,9 @@ class Studio:
         if code == "ISLAND":
             settings.update(offline=True, photos=False)
         self.active={"settings":settings,"code":code,"id":uid,"output":out,"since":time.time(),"clock":time.monotonic()}
+        self.cache_miss=False
+        self.detail.set(tr("Offline") if offline or code=="ISLAND" else tr("Online"))
+        self.busy()
         self.stage.set(f"{code} · {tr('Starting Geo Builder')}")
         self.run_button.state(["disabled"]);self.stop_button.state(["!disabled"])
         self.queue_view()
@@ -370,6 +343,9 @@ class Studio:
                     b.stop(process)
                 with process.stdout:
                     for message in process.stdout:
+                        if message.startswith("WBS_PROGRESS "):
+                            self.events.put(("progress",json.loads(message[13:])))
+                            continue
                         f.write(message);f.flush();self.events.put(("line",message))
                 code=process.wait()
                 result=tr('Stopped') if self.cancel.is_set() else tr('Complete') if code==0 else f"{tr('Failed')} ({code})"
@@ -406,24 +382,42 @@ class Studio:
         try:
             for _ in range(100):
                 kind,value=self.events.get_nowait()
-                if kind=="line":
+                if kind=="progress":
+                    if self.active and not self.cancel.is_set():
+                        self.progress(value)
+                elif kind=="rendered":
+                    self.rendered(*value)
+                elif kind=="saved":
+                    self.saved(value)
+                elif kind=="line":
+                    if "Not in the local cache" in value:
+                        self.cache_miss=True
                     self.show(self.log,value,True)
                     if self.active and not self.cancel.is_set():
                         for key,title in self.stages.items():
                             if key in value:
+                                self.busy()
                                 self.stage.set(f'{self.active["code"]} · {title}')
                 elif kind=="done":
                     self.active=None
+                    self.live=None
+                    self.schedule()
                     self.history.insert(0,value)
                     b.save_json(self.state/"history.json",self.history)
-                    self.refresh_history();self.scan()
-                    if value["code"]=="ISLAND" and not self.closing:
+                    self.refresh_history()
+                    if not self.closing and value["status"]==tr("Complete"):
+                        self.scan()
                         for label,(folder,_) in self.artifacts.items():
                             if folder.parent==Path(value["path"]):
                                 self.map_choice.set(label)
+                                self.map_mode.set(tr("High"))
                                 self.load_map()
-                                self.tabs.select(2)
                                 break
+                    self.bar.stop()
+                    self.bar.configure(mode="determinate",value=100 if value["status"]==tr("Complete") else 0)
+                    self.stage.set(value["code"]+" · "+value["status"])
+                    if self.cache_miss and value["status"]!=tr("Complete"):
+                        self.detail.set(tr("Missing data. Turn off Offline and retry."))
                     self.next_job()
                     if self.shutdown.is_set():
                         return
@@ -443,6 +437,7 @@ class Studio:
                         return
                 elif kind=="verify":
                     if value[0]==self.map_choice.get():
+                        self.notice.set(value[1].strip().splitlines()[0])
                         self.show(self.map_info,value[1],True)
         except Empty:
             pass
@@ -527,7 +522,7 @@ class Studio:
         if self.artifacts and self.map_choice.get() not in self.artifacts:
             self.map_choice.current(0);self.load_map()
         elif not self.artifacts:
-            self.map_choice.set("");self.picture.configure(image="",text=tr('No maps found'))
+            self.map_choice.set("");self.empty_map()
             self.show(self.map_info,"")
 
     def open_map(self):
@@ -556,13 +551,7 @@ class Studio:
             lines.append(f"{tr('Downloaded for this build · map')} {b.size(transfers['standardBytes'])}"
                          f" · {tr('imagery')} {b.size(transfers['photoBytes'])}\n")
         self.show(self.map_info,"".join(lines))
-        try:
-            image=b.preview(folder,code,mode)
-            image.thumbnail((820,400),Image.Resampling.LANCZOS)
-            self.photo=ImageTk.PhotoImage(image)
-            self.picture.configure(image=self.photo,text="")
-        except (OSError,ValueError,KeyError,StopIteration) as error:
-            self.picture.configure(image="",text=f"{tr('Preview unavailable')} · {error}")
+        self.render_map(folder,code,mode,report)
 
     def verify_map(self):
         name=self.map_choice.get()
@@ -599,10 +588,13 @@ class Studio:
             self.open_path(Path(self.history[int(selection[0])]["path"]))
 
     def finish_close(self):
+        self.reader.shutdown(wait=False,cancel_futures=True)
         self.shutdown.set()
         self.root.destroy()
 
     def close(self):
+        if getattr(self,"saving",False):
+            return
         if self.active and not messagebox.askyesno(tr('Exit'),tr('Stop the queue and close Studio?'),parent=self.root):
             return
         self.closing=True

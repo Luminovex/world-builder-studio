@@ -76,7 +76,7 @@ def command(code, cache, output, offline, photos, budget):
 
 def start(line, cwd=ROOT):
     env = os.environ.copy()
-    env.update(PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    env.update(WBS_PROGRESS="1", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
     return subprocess.Popen(
         line, cwd=cwd, env=env,
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -214,7 +214,7 @@ def preview(folder, code, mode):
             xs,ys = zip(*pts)
             x0,y0 = min(xs),min(ys)
             factor = min(650/max(1,max(xs)-x0), 500/max(1,max(ys)-y0))
-            result = Image.new("RGB",(round((max(xs)-x0)*factor)+20,round((max(ys)-y0)*factor)+20),"#0a1721")
+            result = Image.new("RGB",(round((max(xs)-x0)*factor)+20,round((max(ys)-y0)*factor)+20),catalog.get("colors",{}).get(mode,{}).get("outside","#0a1721"))
             draw = ImageDraw.Draw(result)
             pixels = lambda path: [((a-x0)*factor+10,(b-y0)*factor+10) for a,b in path]
             for ring in rings:
@@ -229,17 +229,32 @@ def preview(folder, code, mode):
                         draw.line(pixels(line),fill="#6b8b95")
             return result
         available = [(i,l) for i,l in enumerate(catalog["levels"]) if l["files"].get(mode)]
-        index, level = min(available,key=lambda p: abs(p[1]["columns"]*p[1]["rows"]-6))
-        tile = 160
+        index, level = min(available,key=lambda p: abs(p[1]["columns"]*p[1]["rows"]-16))
+        tile = min(512, 3072 // max(level["columns"],level["rows"]))
         if level["columns"] * level["rows"] > 200:
             raise ValueError(tr('Too many tiles for local preview.'))
-        result = Image.new("RGBA",(level["columns"]*tile,level["rows"]*tile),"#0a1721")
+        background = "#0a1721"
+        if mode in ("medium","high"):
+            from tiles import map_style
+            background = map_style(mode,index==0)["outside"]
+        result = Image.new("RGBA",(level["columns"]*tile,level["rows"]*tile),background)
         for cell in level["files"][mode]:
             path=f"{index}/{cell}.webp"
             key=f"map-tiles/{code.lower()}/{mode}/{path}" if mode in ("medium","high") else path
             img = Image.open(BytesIO(payload(pack["assets"][key]))).convert("RGBA")
             a,b=map(int,cell.split("-"))
             result.alpha_composite(img.resize((tile,tile),Image.Resampling.LANCZOS),(a*tile,b*tile))
+        if mode in ("medium","high"):
+            from PIL import ImageChops
+            sample = result.convert("RGB")
+            sample.thumbnail((512,512))
+            diff = ImageChops.difference(sample,Image.new("RGB",sample.size,background))
+            bounds = diff.convert("L").point(lambda i: 255 if i>12 else 0).getbbox()
+            if bounds:
+                x,y,r,d = bounds
+                sx,sy = result.width/sample.width,result.height/sample.height
+                result = result.crop((max(0,int((x-6)*sx)),max(0,int((y-6)*sy)),
+                                      min(result.width,int((r+6)*sx)),min(result.height,int((d+6)*sy))))
         return result
 
 
@@ -255,7 +270,7 @@ def adaptive_preview(catalog, pack, packs, country, mode, payload):
     reference = base_catalog["layers"][0]["levels"][-1]
     aspect = (east-west)*reference["stepY"]/((north-south)*reference["stepX"])
     width,height = (680,max(1,round(680/aspect))) if aspect>=680/500 else (max(1,round(500*aspect)),500)
-    result = Image.new("RGBA",(width,height),"#0a1721")
+    result = Image.new("RGBA",(width,height),catalog.get("colors",{}).get(mode,{}).get("outside","#0a1721"))
     sx,sy = width/(east-west),height/(north-south)
 
     def draw(owner, data, stack, kind):

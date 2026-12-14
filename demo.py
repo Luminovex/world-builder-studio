@@ -1,6 +1,7 @@
 """Generate a fictional island with no network calls or downloaded data."""
 from pathlib import Path
 import tempfile
+import progress
 
 import numpy as np
 from shapely.geometry import LineString, Polygon, Point
@@ -34,7 +35,9 @@ def demo(output):
         source = dict(name="Synthetic island", url="demo.py", license="MIT")
         standard = dict(catalog="map.json", trees=[dict(path=tree,prefix=tree)], sources=[source])
         dump(root/"recipe.json",dict(countries=[dict(id="island",version=1,standard=standard)]))
+        progress.emit("pack")
         build(root/"recipe.json",output)
+    progress.emit("verify")
     return verify(output)
 
 

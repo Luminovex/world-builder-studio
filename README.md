@@ -2,22 +2,30 @@
 
 # World Builder Studio
 
-**Luminovex · 0.1.0 · Windows x64 · Python 3.12**
+**Luminovex · 0.2.0 · Windows x64 · Python 3.12**
 
 Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The desktop app supports English and Russian. The demo works without a network connection after setup.
 
-![High detail preview of the fictional island](docs/island.png)
+![South Korea in the map workspace](docs/korea.png)
+
+[Map credits for the screenshots and walkthrough](docs/map-credits.txt)
 
 ## Windows quick start
 
-[Download WorldBuilderStudio.exe](https://github.com/Luminovex/world-builder-studio/releases/download/v0.1.0/WorldBuilderStudio.exe) · [Project and video](https://luminovex.github.io/world-builder-studio/) · [Release files and checksums](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.1.0)
+[Download WorldBuilderStudio.exe](https://github.com/Luminovex/world-builder-studio/releases/download/v0.2.0/WorldBuilderStudio.exe) · [Project and video](https://luminovex.github.io/world-builder-studio/) · [Release files and checksums](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.2.0)
 
 1. Use Windows 10 22H2 or Windows 11 x64 with .NET Framework 4.8 and Windows tar.exe. This is an unsigned online launcher. Verify the download with PowerShell `Get-FileHash .\WorldBuilderStudio.exe` against SHA256SUMS.txt.
 2. Run the EXE. On first use it downloads a private Python 3.12 runtime from GitHub and hash-checked wheels from PyPI. Allow about 1 GB of free space plus map storage. It does not require a system Python installation or change PATH. Keep the EXE for subsequent offline launches.
-3. Click **Build demo**. Open **Maps** to compare views, **Verify SHA-256** to check the archive and **Open folder** to inspect CREDITS.txt. This file flags incomplete credits for manual review.
+3. Click **Build demo**. Open **Workspace** to compare views, **Verify SHA-256** to check the archive and **Open folder** to inspect CREDITS.txt. This file flags incomplete credits for manual review.
 4. To retry a stopped job, select it under **History** and click **Retry in new folder**. Check the original settings before confirming. This restores the job options, including network mode, and keeps the previous run. Older history entries without recorded options cannot be retried.
 
-The launcher installs under `%LOCALAPPDATA%\WorldBuilderStudio\app-0.1.0`. Its default output is the sibling `maps` folder. To uninstall, close Studio, back up any maps, then remove the EXE and only the versioned application directory. Failed setups may leave separate `setup-*` folders. Check their contents before removal.
+The launcher installs under `%LOCALAPPDATA%\WorldBuilderStudio\app-0.2.0`. Its default output is the sibling `maps` folder. To uninstall, close Studio, back up any maps, then remove the EXE and only the versioned application directory. Failed setups may leave separate `setup-*` folders. Check their contents before removal.
+
+## Map workspace
+
+Choose a country and click **Build map**. For the first country build, turn **Offline** off to allow downloads. A populated cache lets you repeat the build offline. Watch the current step, received bytes, row counts and live render in the workspace. A moving bar indicates an unknown total. Percentages below the map describe source coverage, not progress.
+
+Use the wheel to zoom, drag to pan, or turn on **Draw** to mark a point or trace a route. Adjust brightness, contrast and saturation. **Render PNG** saves the whole displayed layer at its preview resolution, independent of zoom. Edits are per view for this session only. They do not change geographic data or ZIP packages. Check data rights and include credits when sharing images. **Details** contains the queue, source information and log.
 
 ## Interface language
 
@@ -38,13 +46,13 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe studio.py
 ```
 
-The demo renders a fictional island with a lake, roads, land cover and relief. It replaces its own sample files under `output/island/packages`. Expect a SHA-256 string and a verified `wb_island_standard` package. In **Maps**, select **Island** and switch between **Low** (vector), **Medium** and **High** (tiles). Click **Verify SHA-256** to verify. If you changed the output directory, select the repository's output folder in **Resources**.
+The demo renders a fictional island with a lake, roads, land cover and relief. It replaces its own sample files under `output/island/packages`. Expect a SHA-256 string and a verified `wb_island_standard` package. In **Workspace**, select **Island** and switch between **Low** (vector), **Medium** and **High** (tiles). Click **Verify SHA-256** to verify. If you changed the output directory, select the repository's output folder in **Resources**.
 
 ## Generate a country
 
 ![Studio generation queue](docs/queue.png)
 
-In **Generate**, search by ISO code, select countries with Ctrl or Shift and click **Add to queue**. The GUI starts offline on first use. Clear **Offline** to populate the cache, leave imagery off and choose **Start queue**. Review **History** for job logs. The country list comes from Windows and does not guarantee source coverage.
+In **Workspace**, search by ISO code, select countries with Ctrl or Shift and click **Add to queue**. The GUI starts offline on first use. Clear **Offline** to populate the cache, leave imagery off and choose **Build map**. Review **History** for job logs. The country list comes from Windows and does not guarantee source coverage.
 
 The CLI uses the network unless you specify `--offline`. These commands request Malta once, then reuse the same cache with a fresh destination.
 

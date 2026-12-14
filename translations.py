@@ -121,3 +121,16 @@ def history_status(value):
         if label in (key, _RU[key]):
             return tr(key) + separator + rest
     return value
+_RU.update({
+    "First build needs data. Turn off Offline to download it.":"Для первой сборки страны снимите галочку «Офлайн», чтобы скачать данные.",
+    "Workspace":"Карта", "Details":"Подробности", "Build map":"Собрать карту",
+    "Select a country first":"Выберите страну", "−":"−", "+":"+","Fit":"Вписать",
+    "Draw":"Рисовать","Undo":"Отменить","Reset":"Сбросить","Render PNG":"Рендер PNG",
+    "Brightness":"Яркость","Contrast":"Контраст","Saturation":"Насыщенность",
+    "Land cover":"Покров","Elevation":"Рельеф","Downloading":"Загрузка",
+    "Packaging":"Упаковка","Rendering":"Рендеринг","Loading map…":"Загрузка карты…",
+    "Choose a country and build a map, or build the demo.":"Выберите страну и нажмите «Собрать карту» или создайте демо.",
+    "Wheel to zoom, drag to pan. Draw to add a point or line.":"Колесо — масштаб, перетаскивание — сдвиг. Включите «Рисовать» для точек и линий.",
+    "Choose a .png file outside the map package.":"Выберите файл .png вне пакета карты.",
+    "Missing data. Turn off Offline and retry.":"Нет данных в кэше. Снимите галочку «Офлайн» и повторите сборку."
+})
