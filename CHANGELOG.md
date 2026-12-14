@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-14)
+
+First stable release for the standard map workflow on Windows x64. Satellite generation remains experimental.
+
+- Start from a Windows launcher and build an offline sample directly in Studio.
+- Export a readable CREDITS.txt with verified packages and surface incomplete attribution.
+- Inspect interrupted builds in History and retry without overwriting earlier work.
+- Check cached range lengths and metadata before offline reads. Redact sensitive URL components in cache errors.
 
 - Switch between English and Russian on the desktop without restarting Studio. The language choice persists between sessions.
 - Localize country names with Windows ICU when available.

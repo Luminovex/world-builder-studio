@@ -144,6 +144,31 @@ def build(recipe,out,prepared=None):
             packs[name]=pack(prepared if job.get("prepared") else recipe.parent,out,name,job,mode,owners)
             countries[job["id"]]["packs"][mode]=name
     dump(out/"manifest.json",{"schema":1,"countries":countries,"packs":packs})
+    export_credits(out)
+
+
+def export_credits(folder):
+    """Produce a reviewable sidecar only after verifying the package."""
+    verified = verify(folder)
+    sources = {}
+    for name, pack in sorted(verified["packs"].items()):
+        for source in pack["sources"]:
+            values = tuple(str(source.get(key) or "").strip() for key in
+                           ("name", "url", "license", "credit", "licenseUrl"))
+            sources.setdefault(values, set()).add(name)
+    lines = ["World Builder Studio | Map credits",
+             "Review license terms and modifications before distribution.",
+             "This inventory does not establish permission to redistribute."]
+    for values, packs in sorted(sources.items()):
+        name, url, license_name, credit, terms = values
+        lines.extend(["", name or "Unnamed source", "Packs: " + ", ".join(sorted(packs))])
+        for label, value in zip(("Source", "License", "Credit", "License URL"), values[1:]):
+            lines.append(f"{label}: {value or '[missing - review required]'}")
+        if "glo-90" in name.lower() or "worlddem" in credit.lower():
+            lines.append("REVIEW REQUIRED: Include the full applicable notice for modified "
+                         "Copernicus DEM data before distribution.")
+    path = folder / "CREDITS.txt"
+    path.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
 
 
 def verify(folder):

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Builder Studio · Offline map tools by Luminovex</title>
+<meta name="description" content="Build, inspect and verify offline map packages. A free Windows desktop app and Python CLI with a synthetic island demo.">
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4eb;color:#092d30;font:17px/1.55 'Segoe UI',Arial,sans-serif}a{color:inherit;text-underline-offset:4px}a:hover{color:#188477}a:focus-visible,button:focus-visible{outline:3px solid #f69d31;outline-offset:5px}
+.wrap{width:min(1180px,90%);margin:auto}header,footer,nav,.brand,.actions,.cap{display:flex;align-items:center;gap:24px}header,footer,.cap{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #ced8cd;font-size:15px;font-weight:600}.brand{gap:10px;font-size:20px;font-weight:700;letter-spacing:-.5px}header a,.actions a{text-decoration:none}
+.hero{display:grid;grid-template-columns:46% 54%;align-items:center;padding:clamp(44px,6vw,94px) 0}.tag,.cap,.num{font:600 12px/1.5 Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase;color:#20695b}.tag:before{content:'';display:inline-block;background:#139276;width:9px;height:9px;border-radius:50%;margin-right:9px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(58px,6.45vw,91px);letter-spacing:-.075em;line-height:1;margin:20px 0 28px}h1 span{color:#127762}.lead{color:#365751;font-size:clamp(18px,1.5vw,21px);max-width:450px}.actions{margin:32px 0 15px;flex-wrap:wrap;font-size:16px;font-weight:600}.cta{display:inline-flex;align-items:center;background:#093d39;color:white;padding:16px 21px;border-radius:9px;gap:13px}.cta:hover{color:#082330;background:#8de6bf}.fine{font-size:14px;color:#526864;max-width:445px}figure{margin:0}figure img{width:100%;display:block}.cap{padding:8px 5%;font-size:11px}
+.dark{background:#092b31;color:#f5f6e9;padding:72px 0}.demo{display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center}.dark .num{color:#87e7c0}h2{font-size:clamp(36px,3.5vw,54px);line-height:1.08;letter-spacing:-.055em;margin:16px 0 24px}.dark p{color:#c3d9d5}.dark a{color:#91f0cb}video{width:100%;background:#04141f;border:1px solid #346065;border-radius:14px;box-shadow:0 16px 45px #04162066}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:72px 0}.steps p{color:#395852}h3{font-size:24px;letter-spacing:-.04em;margin:10px 0}footer{border-top:1px solid #cad5c9;padding:26px 0 38px;font-size:15px;flex-wrap:wrap}
+@media(max-width:850px){.hero,.demo,.steps{grid-template-columns:1fr;gap:35px}.hero{padding:48px 0}.hero figure{max-width:580px;margin:auto}.lead{max-width:590px}.dark,.steps{padding:50px 0}header nav{gap:16px}header nav a:first-child{display:none}.actions{gap:17px}.demo video{max-height:none}.brand{font-size:17px}.cap{font-size:10px}.fine{font-size:13px}footer nav{flex-wrap:wrap;gap:15px}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="https://github.com/Luminovex"><img src="mark.svg" width="40" height="40" alt="">Luminovex</a>
+<nav><a href="#demo">Watch demo</a><a href="https://github.com/Luminovex/world-builder-studio#readme">Guide</a><a href="https://github.com/Luminovex/world-builder-studio">GitHub ↗</a></nav></header>
+<main>
+<section class="wrap hero">
+<div><div class="tag">v0.1.0 &nbsp; / &nbsp; Windows x64</div>
+<h1>World Builder<br><span>Studio</span></h1>
+<p class="lead">Turn terrain, roads and land cover into offline maps. Preview each layer of detail and verify the files before you share them.</p>
+<div class="actions"><a class="cta" href="https://github.com/Luminovex/world-builder-studio/releases/download/v0.1.0/WorldBuilderStudio.exe"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12M5 8l5 5 5-5M2 13v5h16v-5"/></svg>Download for Windows</a><a href="#demo">Watch 23s demo ↓</a></div>
+<p class="fine">Free · MIT · English / Русский<br>Unsigned launcher. First run downloads Python and libraries.<br><a href="https://github.com/Luminovex/world-builder-studio/releases/tag/v0.1.0">Checksums, source and release notes</a></p></div>
+<figure><img src="terrain.svg" alt="Illustrated contour model of a mountainous island with a blue lake"><figcaption class="cap"><span>01 / Terrain study</span><span>Illustration · synthetic</span></figcaption></figure>
+</section>
+<section id="demo" class="dark"><div class="wrap demo"><div><div class="num">Desktop walkthrough · 00:23</div><h2>Start with a small island.</h2><p>Choose <strong>Build demo</strong> to generate a fictional landscape without downloading map data. Switch between three views, then select <strong>Verify SHA-256</strong> to check the package.</p><br><a href="walkthrough.mp4" download>Save the silent demo with captions ↓</a></div>
+<video controls playsinline preload="metadata" poster="island.png" aria-label="Studio creates the demo island, compares three detail levels, verifies the archive and switches to Russian"><source src="walkthrough.mp4" type="video/mp4"><a href="walkthrough.mp4">Open MP4</a></video></div></section>
+<section class="wrap steps" aria-label="Map workflow">
+<article><span class="num">01 / Prepare</span><h3>Choose a country</h3><p>Search by name or ISO code. Allow network access for the first build. Reuse a populated cache offline.</p></article>
+<article><span class="num">02 / Recover</span><h3>Retry a stopped job</h3><p>Open History and retry in a fresh folder. Studio keeps the old run so you can inspect what happened.</p></article>
+<article><span class="num">03 / Share</span><h3>Review the credits</h3><p>Check CREDITS.txt and the <a href="https://github.com/Luminovex/world-builder-studio/blob/v0.1.0/THIRD_PARTY.md">source terms</a> before sharing. Map data has its own licensing requirements.</p></article>
+</section></main>
+<footer class="wrap"><strong>World Builder Studio · Luminovex</strong><nav><a href="https://github.com/Luminovex/world-builder-studio/issues/new/choose">Report a problem</a><a href="https://github.com/Luminovex/world-builder-studio/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Luminovex/world-builder-studio/blob/main/LICENSE">MIT license</a></nav></footer>
+</body></html>

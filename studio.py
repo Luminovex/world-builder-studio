@@ -23,6 +23,8 @@ class Studio:
     def __init__(self,root,state=b.STATE):
         self.root,self.state=root,state
         root.title("World Builder Studio")
+        self.brand = tk.PhotoImage(file=b.ROOT/"docs/mark.png")
+        root.iconphoto(True, self.brand)
         root.geometry("1210x800")
         root.minsize(1000,680)
         root.configure(bg=BG)
@@ -165,8 +167,10 @@ class Studio:
         self.shell=shell=ttk.Frame(self.root,padding=(20,14))
         shell.pack(fill="both",expand=True)
         header=ttk.Frame(shell);header.pack(fill="x",pady=(0,12))
-        self.label(header,"Luminovex",foreground=ACCENT,font=("Segoe UI Semibold",22)).pack(side="left")
+        self.symbol = self.brand.subsample(8)
+        tk.Label(header,image=self.symbol,bg=BG).pack(side="left")
         self.label(header,"World Builder Studio",font=("Segoe UI Semibold",22)).pack(side="left",padx=14)
+        ttk.Button(header,text=tr("Build demo"),command=self.sample).pack(side="right")
         self.language_box = ttk.Combobox(header, state="readonly", width=10,
                                           values=list(LANGUAGES.values()))
         self.language_box.set(LANGUAGES[self.language])
@@ -232,7 +236,10 @@ class Studio:
         self.map_info=self.text(maps,6)
         self.history_table=self.table(history,(tr('Date'),"ISO",tr('Outcome'),tr('Duration'),tr('Output')),(155,62,115,75,410),10)
         self.history_table.bind("<<TreeviewSelect>>",lambda _:self.history_log())
-        ttk.Button(history,text=tr('Open job folder'),command=self.open_history).pack(anchor="w",pady=5)
+        tools=ttk.Frame(history)
+        tools.pack(fill="x",pady=5)
+        ttk.Button(tools,text=tr('Open job folder'),command=self.open_history).pack(side="left")
+        ttk.Button(tools,text=tr("Retry in new folder"),command=self.retry).pack(side="left",padx=6)
         self.history_text=self.text(history,8)
         meter=ttk.Frame(shell,padding=(0,10,0,0));meter.pack(fill="x")
         self.metrics=[]
@@ -302,6 +309,32 @@ class Studio:
         except (OSError,ValueError) as error:
             messagebox.showerror(tr('Start'),str(error),parent=self.root)
 
+    def sample(self):
+        if self.active or self.maintenance or self.jobs:
+            messagebox.showinfo("Studio", tr("Finish or clear the queue first."), parent=self.root)
+            return
+        self.tabs.select(0)
+        self.jobs.append("ISLAND")
+        self.run()
+
+    def retry(self):
+        selected = self.history_table.selection()
+        entry = self.history[int(selected[0])] if selected else {}
+        cfg = entry.get("settings")
+        if self.active or self.maintenance or self.jobs or not cfg:
+            messagebox.showinfo("Studio", tr("Select a recent job and clear the queue first."), parent=self.root)
+            return
+        mode = tr("Offline") if cfg["offline"] else tr("Online")
+        summary = f"{entry['code']} · {mode} · {cfg['budget']} MiB\n{cfg['output']}"
+        if not messagebox.askyesno(tr("Retry in new folder"),
+                tr("Retry with the original settings?") + "\n" + summary, parent=self.root):
+            return
+        for key in ("cache", "output", "offline", "photos", "budget"):
+            getattr(self, key).set(cfg[key])
+        self.tabs.select(0)
+        self.jobs.append(entry["code"])
+        self.run()
+
     def next_job(self):
         if not self.jobs or self.cancel.is_set():
             self.stage.set(tr('Queue stopped') if self.cancel.is_set() else tr('Queue complete'))
@@ -315,11 +348,14 @@ class Studio:
         uid=datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid4().hex[:6]
         out=output/"studio-runs"/uid
         line=b.command(code,cache,out,offline,photos,budget)
-        self.active={"code":code,"id":uid,"output":out,"since":time.time(),"clock":time.monotonic()}
+        settings = dict(cache=str(cache), output=str(output), offline=offline, photos=photos, budget=budget)
+        if code == "ISLAND":
+            settings.update(offline=True, photos=False)
+        self.active={"settings":settings,"code":code,"id":uid,"output":out,"since":time.time(),"clock":time.monotonic()}
         self.stage.set(f"{code} · {tr('Starting Geo Builder')}")
         self.run_button.state(["disabled"]);self.stop_button.state(["!disabled"])
         self.queue_view()
-        self.show(self.log,f"> {line}\n",True)
+        self.show(self.log,f"> {code}\n",True)
         threading.Thread(target=self.worker,args=(self.active.copy(),line),daemon=True).start()
 
     def worker(self,job,line):
@@ -332,17 +368,23 @@ class Studio:
                 self.process=process=b.start(line)
                 if self.cancel.is_set():
                     b.stop(process)
-                for message in process.stdout:
-                    f.write(message);f.flush();self.events.put(("line",message))
+                with process.stdout:
+                    for message in process.stdout:
+                        f.write(message);f.flush();self.events.put(("line",message))
                 code=process.wait()
                 result=tr('Stopped') if self.cancel.is_set() else tr('Complete') if code==0 else f"{tr('Failed')} ({code})"
         except (OSError,subprocess.SubprocessError) as error:
             self.events.put(("line",f"{error}\n"))
         finally:
             self.process=None
-            out=job["output"]/job["code"].lower()
+            try:
+                out=b.job_folder(job["output"],job["code"])
+            except OSError:
+                out=job["output"]
+            if self.cancel.is_set() and not (out/"packages/manifest.json").is_file():
+                result=tr("Stopped")
             self.events.put(("done",dict(date=datetime.now().isoformat(timespec="seconds"),code=job["code"],status=result,
-                seconds=round(time.monotonic()-job["clock"]),path=str(out if out.exists() else job["output"]),log=str(log))))
+                seconds=round(time.monotonic()-job["clock"]),path=str(out),settings=job["settings"],log=str(log))))
 
     def request_stop(self):
         self.cancel.set();self.clear_queue()
@@ -374,7 +416,15 @@ class Studio:
                     self.active=None
                     self.history.insert(0,value)
                     b.save_json(self.state/"history.json",self.history)
-                    self.refresh_history();self.scan();self.next_job()
+                    self.refresh_history();self.scan()
+                    if value["code"]=="ISLAND" and not self.closing:
+                        for label,(folder,_) in self.artifacts.items():
+                            if folder.parent==Path(value["path"]):
+                                self.map_choice.set(label)
+                                self.load_map()
+                                self.tabs.select(2)
+                                break
+                    self.next_job()
                     if self.shutdown.is_set():
                         return
                 elif kind=="monitor":
@@ -466,6 +516,8 @@ class Studio:
         paths=list(folder.glob("*/packages/manifest.json"))+list(folder.glob("studio-runs/*/*/packages/manifest.json"))
         names={r["iso"].lower():r["name"] for r in self.countries}
         for path in paths:
+            if any(part.startswith(".geo-build-") for part in path.relative_to(folder).parts):
+                continue
             data=b.read_json(path,{})
             for code in data.get("countries",{}):
                 name=names.get(code,code.title())
@@ -536,8 +588,10 @@ class Studio:
     def history_log(self):
         selection=self.history_table.selection()
         if selection:
-            path=Path(self.history[int(selection[0])]["log"])
-            self.show(self.history_text,path.read_text(encoding="utf-8",errors="replace") if path.is_file() else tr('Log unavailable.'))
+            entry=self.history[int(selection[0])]
+            path=Path(entry["log"])
+            self.show(self.history_text,tr("Working folder")+" · "+entry["path"]+"\n")
+            self.show(self.history_text,path.read_text(encoding="utf-8",errors="replace") if path.is_file() else tr('Log unavailable.'), True)
 
     def open_history(self):
         selection=self.history_table.selection()

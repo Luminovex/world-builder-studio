@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>World Builder Studio</title>
+<rect width="256" height="256" rx="53" fill="#082330"/>
+<circle cx="194" cy="49" r="19" fill="#ffbc58"/>
+<polygon fill="#197879" points="24,164 128,214 232,164 232,183 128,235 24,183"/>
+<polygon fill="#49c7b0" points="24,133 128,184 232,133 232,152 128,203 24,152"/>
+<polygon fill="#9af5ce" points="24,117 77,57 105,84 139,35 232,117 128,170"/>
+<polygon fill="#39bda5" points="24,117 77,57 89,96 62,117 128,170"/>
+<polygon fill="#198684" points="139,35 158,103 192,123 128,170 232,117"/>
+<polygon fill="#082330" points="66,122 108,99 139,59 116,105 92,124 137,151"/>
+<polygon fill="#082330" points="115,122 145,94 138,111 155,120 144,133"/>
+</svg>

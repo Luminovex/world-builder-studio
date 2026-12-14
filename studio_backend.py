@@ -23,7 +23,7 @@ GENERATOR = ROOT / "geo_builder.py"
 BUILDER = ROOT / "world_builder.py"
 STATE = Path(os.environ["LOCALAPPDATA"]) / "WorldBuilderStudio"
 DEFAULT_CACHE = STATE / "cache"
-DEFAULT_OUTPUT = ROOT / "output"
+DEFAULT_OUTPUT = STATE / "maps" if os.environ.get("WBS_DESKTOP") == "1" else ROOT / "output"
 HIDDEN = subprocess.CREATE_NO_WINDOW
 NVIDIA = next((str(p) for p in (
     Path(os.environ["SystemRoot"]) / "System32/nvidia-smi.exe",
@@ -51,7 +51,20 @@ def size(n):
     return f"{n / 1048576:,.1f} {tr('MiB')}" if n >= 1048576 else f"{n / 1024:,.0f} {tr('KiB')}"
 
 
+def job_folder(output, code):
+    """Never delete or reuse incomplete work. Ignore links in abandoned runs."""
+    target = output / code.lower()
+    if target.is_dir() and not reparse(target):
+        return target
+    for path in output.glob(".geo-build-*"):
+        if not reparse(path) and path.is_dir():
+            return path
+    return output
+
+
 def command(code, cache, output, offline, photos, budget):
+    if code == "ISLAND":
+        return [str(PYTHON), str(ROOT/"demo.py"), str(output)]
     if not ISO.fullmatch(code) or not 2 <= budget <= 32:
         raise ValueError(tr('Check the ISO code and pack size.'))
     args = [str(GENERATOR), code, "--cache", str(cache), "--output", str(output),
@@ -73,8 +86,8 @@ def start(line, cwd=ROOT):
 def stop(process):
     if process.poll() is not None:
         return
-    subprocess.run([str(Path(os.environ["SystemRoot"])/"System32/taskkill.exe"), "/PID", str(process.pid), "/T", "/F"],
-                   capture_output=True, timeout=12, creationflags=HIDDEN)
+    # Geo Builder runs directly, without a shell or subprocess tree.
+    process.terminate()
     process.wait(timeout=12)
 
 

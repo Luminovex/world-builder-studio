@@ -39,5 +39,18 @@ def demo(output):
 
 
 if __name__ == "__main__":
-    target = Path(__file__).parent/"output/island/packages"
-    print(demo(target)["packs"]["wb_island_standard"]["sha256"])
+    import sys
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent/"output"
+    output.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(prefix=".geo-build-", dir=output) as stage:
+        folder = Path(stage)/"island"
+        result = demo(folder/"packages")
+        target = output/"island"
+        if len(sys.argv) == 1 and target.exists():
+            # Refresh only files belonging to this sample.
+            (target/"packages").mkdir(exist_ok=True)
+            for item in (folder/"packages").iterdir():
+                item.replace(target/"packages"/item.name)
+        else:
+            folder.rename(target)
+    print(result["packs"]["wb_island_standard"]["sha256"])

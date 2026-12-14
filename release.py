@@ -3,13 +3,15 @@ import hashlib
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-VERSION = "0.1.0-rc.2-dev"
+VERSION = "0.1.0"
 ROOT = Path(__file__).resolve().parent
 FILES = """
 .gitattributes .gitignore .github/workflows/test.yml
 .github/ISSUE_TEMPLATE/bug.md .github/ISSUE_TEMPLATE/feature.md
 .github/PULL_REQUEST_TEMPLATE.md AGENTS.md CHANGELOG.md CONTRIBUTING.md
 LICENSE OSS_APPLICATION.md README.md ROADMAP.md SECURITY.md THIRD_PARTY.md
+windows/Launcher.cs windows/build.ps1 windows/payload.py windows/studio.ico
+docs/index.html docs/mark.png docs/mark.svg docs/terrain.svg docs/walkthrough.mp4
 demo.py docs/island.png docs/queue.png geo-providers.json geo_builder.py
 geo_imagery.py geo_sources.py release.py requirements.txt studio.py
 studio_backend.py test_release.py tiles.py translations.py world_builder.py
@@ -27,7 +29,7 @@ def release():
             if path.resolve() != path:
                 raise ValueError(file)
             data = path.read_bytes()
-            if path.suffix != ".png":
+            if path.suffix not in (".png", ".ico", ".mp4"):
                 data = data.replace(b"\r\n", b"\n")
             archive.writestr(ZipInfo(stem+"/"+file), data)
     checksum = hashlib.sha256(target.read_bytes()).hexdigest()

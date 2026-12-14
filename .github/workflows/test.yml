@@ -21,3 +21,12 @@ jobs:
       - run: python demo.py
       - run: python world_builder.py verify output/island/packages
       - run: python release.py
+      - name: Compile Windows launcher
+        run: ./windows/build.ps1
+      - name: Check first launch in a fresh local application directory
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "wbs-smoke"
+          $process = Start-Process -FilePath .\dist\WorldBuilderStudio.exe -ArgumentList '--self-test' -Wait -PassThru -WindowStyle Hidden
+          if ($process.ExitCode -ne 0) { throw "Launcher tests failed" }

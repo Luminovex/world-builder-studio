@@ -1,18 +1,31 @@
+<img src="docs/mark.svg" width="76" alt="World Builder Studio logo">
+
 # World Builder Studio
 
-**Luminovex · 0.1.0-rc.2-dev · Windows x64 · Python 3.12**
+**Luminovex · 0.1.0 · Windows x64 · Python 3.12**
 
-Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The development branch includes English and Russian. The published [first release candidate](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.1.0-rc.1) has a Russian UI. The demo works without a network connection after setup.
+Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The desktop app supports English and Russian. The demo works without a network connection after setup.
 
 ![High detail preview of the fictional island](docs/island.png)
 
+## Windows quick start
+
+[Download WorldBuilderStudio.exe](https://github.com/Luminovex/world-builder-studio/releases/download/v0.1.0/WorldBuilderStudio.exe) · [Project and video](https://luminovex.github.io/world-builder-studio/) · [Release files and checksums](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.1.0)
+
+1. Use Windows 10 22H2 or Windows 11 x64 with .NET Framework 4.8 and Windows tar.exe. This is an unsigned online launcher. Verify the download with PowerShell `Get-FileHash .\WorldBuilderStudio.exe` against SHA256SUMS.txt.
+2. Run the EXE. On first use it downloads a private Python 3.12 runtime from GitHub and hash-checked wheels from PyPI. Allow about 1 GB of free space plus map storage. It does not require a system Python installation or change PATH. Keep the EXE for subsequent offline launches.
+3. Click **Build demo**. Open **Maps** to compare views, **Verify SHA-256** to check the archive and **Open folder** to inspect CREDITS.txt. This file flags incomplete credits for manual review.
+4. To retry a stopped job, select it under **History** and click **Retry in new folder**. Check the original settings before confirming. This restores the job options, including network mode, and keeps the previous run. Older history entries without recorded options cannot be retried.
+
+The launcher installs under `%LOCALAPPDATA%\WorldBuilderStudio\app-0.1.0`. Its default output is the sibling `maps` folder. To uninstall, close Studio, back up any maps, then remove the EXE and only the versioned application directory. Failed setups may leave separate `setup-*` folders. Check their contents before removal.
+
 ## Interface language
 
-For the bilingual version, [download main](https://github.com/Luminovex/world-builder-studio/archive/refs/heads/main.zip). English is the default. Use the selector at the top right to switch to **Русский** and back while idle. Studio remembers the choice. Country names use Windows language data with a system fallback. Raw logs and provider messages keep their original language.
+English is the default. Use the selector at the top right to switch to **Русский** and back while idle. Studio remembers the choice. Country names use Windows language data with a system fallback. Raw logs and provider messages keep their original language.
 
 Для русского интерфейса выберите **Русский** в правом верхнем углу после завершения активного задания. Выбор сохранится при следующем запуске.
 
-## Install and try it
+## Run from source
 
 Use a writable folder and the 64-bit CPython 3.12 Windows installer with Tcl/Tk and the Python launcher. Open PowerShell in the extracted source folder. Installation needs access to PyPI or a matching local wheel directory.
 
@@ -54,6 +67,10 @@ Existing country destinations are refused. Keep the original packages with the r
 ## Reproduce the checks
 
 Run `.\.venv\Scripts\python.exe -m unittest -v` and then `.\.venv\Scripts\python.exe release.py`. The latter writes a source ZIP and checksum to `dist/` from an explicit file list. Text uses LF and ZIP timestamps are fixed. The dependency hashes target Windows x64 CPython 3.12. Live providers, coverage and runtime memory needs vary. The output size target does not cap RAM. A frozen source archive does not freeze remote maps.
+
+## Build the Windows launcher
+
+Run `.\windows\build.ps1 -Python .\.venv\Scripts\python.exe` from PowerShell. The script uses the .NET Framework 4.x C# compiler and embeds an explicit list of files. The output is `dist/WorldBuilderStudio.exe`. Pass `--self-test` for an unattended installation and test run. First use requires internet access even in test mode. Release ZIPs are normalized. Compiling the launcher again can produce a different executable hash.
 
 ## Rights and support
 

@@ -2,6 +2,10 @@
 
 The source ZIP contains no dependency wheels, map datasets, satellite pixels, flag collection or downloaded cache. The two screenshots show the desktop application with Windows country names and an original synthetic example. Dependencies are installed separately. See requirements.txt for exact versions and Windows wheel hashes.
 
+## Windows launcher
+
+The unsigned EXE includes the Studio payload and project artwork. It downloads the [Astral standalone build of CPython 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) on first use and verifies the archive digest in windows/Launcher.cs before extraction. The runtime, Tcl/Tk and third-party wheels are installed separately. Preserve upstream notices if redistributing any installed files.
+
 ## Python distributions
 
 License identifiers below come from the selected wheel metadata. Review the notices inside the exact wheels before making a binary bundle.

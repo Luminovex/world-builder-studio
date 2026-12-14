@@ -3,6 +3,13 @@
 LANGUAGES = {"en": "English", "ru": "Русский"}
 _language = "en"
 _RU = {
+    "Finish or clear the queue first.": "Сначала завершите или очистите очередь.",
+    "Retry in new folder": "Повторить в новой папке",
+    "Select a recent job and clear the queue first.": "Выберите новое задание в истории и очистите очередь.",
+    "Build demo": "Создать демо",
+    "Working folder": "Рабочая папка",
+    "Retry with the original settings?": "Повторить с исходными настройками?",
+    "Online": "С сетью",
     'Low': 'Минимальная',
     'Medium': 'Средняя',
     'High': 'Высокая',

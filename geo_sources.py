@@ -35,6 +35,11 @@ def dump(path,value):
     store(path,(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode())
 
 
+def source_id(url):
+    # No URL credentials, object paths or signed query strings in offline errors.
+    return (urlsplit(url).hostname or "source") + " #" + hashlib.sha256(url.encode()).hexdigest()[:12]
+
+
 class Cache:
     def __init__(self, root, offline, limit):
         self.root=Path(root)
@@ -54,7 +59,7 @@ class Cache:
 
     def request(self,url,limit,headers=None,expected=None):
         if self.offline:
-            raise SourceUnavailable(f"Not in the local cache: {url}")
+            raise SourceUnavailable(f"Not in the local cache: {source_id(url)}")
         allowance=min(self.remaining,limit)
         if allowance<1:
             raise SourceUnavailable("Source transfer budget exhausted")
@@ -124,16 +129,35 @@ class RangeFile(io.RawIOBase):
         self.etag=None
         meta=self.directory/"ranges.json"
         if meta.exists():
-            info=json.loads(meta.read_text(encoding="utf8"))
-            self.size,self.etag=info["size"],info.get("etag")
+            try:
+                info=json.loads(meta.read_text(encoding="utf8"))
+                self.size,self.etag=info["size"],info.get("etag")
+                if type(self.size) is not int or not 0 < self.size < 2**63:
+                    raise ValueError
+                if self.etag is not None and not isinstance(self.etag, str):
+                    raise ValueError
+                if info.get("block", self.block) != self.block:
+                    raise ValueError
+                if info.get("source", source_id(url)) != source_id(url):
+                    raise ValueError
+            except (ValueError, TypeError, KeyError) as error:
+                raise SourceUnavailable(f"Invalid range metadata: {source_id(url)}") from error
         else:
+            if any(self.directory.glob("*.bin")):
+                raise SourceUnavailable(f"Missing range metadata: {source_id(url)}")
             self.chunk(0)
 
     def chunk(self,index):
         start=index*self.block
         item=self.directory/f"{index}.bin"
         if item.exists():
-            return item.read_bytes()
+            expected = min(self.block, self.size - start)
+            if expected <= 0 or item.stat().st_size != expected:
+                raise SourceUnavailable(f"Invalid cached block {index}: {source_id(self.url)}")
+            data = item.read_bytes()
+            if len(data) != expected:
+                raise SourceUnavailable(f"Incomplete cached block {index}: {source_id(self.url)}")
+            return data
         end=start+self.block-1 if self.size is None else min(start+self.block-1,self.size-1)
         params={"Range":f"bytes={start}-{end}"}
         if self.etag:
@@ -148,7 +172,7 @@ class RangeFile(io.RawIOBase):
         if self.etag and self.etag!=headers.get("ETag"):
             raise SourceUnavailable("The remote dataset changed. Use a fresh cache or a versioned URL.")
         self.size,self.etag=total,headers.get("ETag")
-        dump(self.directory/"ranges.json",{"size":self.size,"etag":self.etag})
+        dump(self.directory/"ranges.json",{"size":self.size,"etag":self.etag,"block":self.block, "source":source_id(self.url)})
         store(item,body)
         return body
 

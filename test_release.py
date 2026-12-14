@@ -97,7 +97,11 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(set_language, "en")
         root = tk.Tk()
         root.withdraw()
-        self.addCleanup(root.destroy)
+        def close():
+            for timer in root.tk.call("after", "info"):
+                root.after_cancel(timer)
+            root.destroy()
+        self.addCleanup(close)
         demo(self.root/"maps/island/packages")
         ui.save_json(self.root/"settings.json", {"output":str(self.root/"maps")})
         with patch.object(Studio, "monitor", return_value=None):
@@ -124,3 +128,100 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(app.map_mode.get(), "Medium")
         self.assertEqual(app.settings()["language"], "en")
         self.assertTrue(app.offline.get())
+
+    def test_credit_inventory(self):
+        from world_builder import export_credits
+        shared=dict(name="Example",url="https://example.org",license="MIT",credit="A",licenseUrl="urn:test")
+        source=dict(catalog="map.json",trees=[],sources=[shared])
+        dump(self.root/"map.json",{})
+        recipe=self.root/"recipe.json"
+        jobs=[dict(id=k, version=1, standard=source) for k in ("aa","bb")]
+        jobs[1]["standard"]=dict(source,sources=[shared,dict(shared,credit="B"),
+            dict(name="DEM GLO-90",url="urn:synthetic",license="example")])
+        dump(recipe,dict(countries=jobs))
+        build(recipe,self.root)
+        path=self.root/"CREDITS.txt"
+        data=path.read_text("utf8")
+        self.assertEqual(data.count("Credit: A"),1)
+        for text in ("wb_aa_standard, wb_bb_standard","Credit: B","urn:test",
+                     "missing - review required","modified Copernicus DEM"):
+            self.assertIn(text,data)
+        export_credits(self.root)
+        self.assertEqual(data,path.read_text("utf8"))
+        next(self.root.glob("*.zip")).write_bytes(b"broken")
+        with self.assertRaises(ValueError):
+            export_credits(self.root)
+
+    def test_cache_integrity(self):
+        from geo_sources import RangeFile
+        url="https://example.org/data.tif?auth=private"
+        cache=Cache(self.root,True,0)
+        folder=cache.folder(url)
+        meta=folder/"ranges.json"
+        data=folder/"0.bin"
+        with patch("geo_sources.urlopen") as fetch:
+            for info,payload in [({"size":5},b"ab"),({"size":3},None),
+                                 ({"size":0},b"abc"),({"size":3,"block":2},b"abc"),
+                                 ({"size":3,"source":"another"},b"abc"),({},b"abc")]:
+                dump(meta,info)
+                if payload is None:
+                    data.unlink(missing_ok=True)
+                else:
+                    data.write_bytes(payload)
+                with self.assertRaises(SourceUnavailable) as error:
+                    cache.open(url).read()
+                self.assertIn("example.org",str(error.exception))
+                self.assertNotIn("private",str(error.exception))
+            meta.unlink()
+            with self.assertRaises(SourceUnavailable):
+                RangeFile(cache,url)
+            dump(meta,{"size":3})
+            with cache.open(url) as stream:
+                self.assertEqual(stream.read(),b"abc")
+            fetch.assert_not_called()
+
+    def test_cancel_and_retry(self):
+        import time
+        import tkinter as tk
+        from studio import Studio
+        root=tk.Tk()
+        root.withdraw()
+        def close():
+            for timer in root.tk.call("after", "info"):
+                root.after_cancel(timer)
+            root.destroy()
+        self.addCleanup(close)
+        ui.save_json(self.root/"settings.json",dict(cache=str(self.root/"cache"),
+                     output=str(self.root/"maps"),budget=7,offline=True))
+        with patch.object(Studio,"monitor",return_value=None):
+            app=Studio(root,self.root)
+        self.addCleanup(app.shutdown.set)
+        def wait_for(condition):
+            end=time.monotonic()+35
+            while not condition() and time.monotonic()<end:
+                root.update()
+                time.sleep(.02)
+            self.assertTrue(condition())
+        for phase in ("preparing","packaging"):
+            with patch.object(ui,"command",side_effect=lambda c,k,o,*args:[
+                    str(ui.PYTHON),"-c",
+                    "import time,sys;from pathlib import Path;p=Path(sys.argv[1])/'.geo-build-test';"
+                    "p.mkdir(parents=True);(p/'step').write_text(sys.argv[2]);time.sleep(60)",str(o),phase]):
+                app.jobs.append("MT")
+                app.run()
+                staging=app.active["output"]/".geo-build-test"
+                wait_for(lambda:(staging/"step").exists())
+                app.request_stop()
+                wait_for(lambda: app.active is None)
+            self.assertEqual(app.history[0]["status"],"Stopped")
+            self.assertEqual(Path(app.history[0]["path"]),staging)
+            self.assertFalse(app.artifacts)
+            app.budget.set("12")
+            app.history_table.selection_set("0")
+            with patch("studio.messagebox.askyesno",return_value=True):
+                app.retry()
+            self.assertNotEqual(staging.parent,app.active["output"])
+            self.assertEqual(app.active["settings"]["budget"],7)
+            wait_for(lambda:app.active is None)
+            self.assertEqual((staging/"step").read_text(),phase)
+            self.assertFalse(app.artifacts)
