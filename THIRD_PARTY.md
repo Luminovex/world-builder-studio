@@ -40,3 +40,9 @@ Source metadata in the manifest is a starting point. Before sharing a generated 
 ## South Korea presentation
 
 The [video and screenshots](docs/map-credits.txt) show a rendered map. They include modified data under the [Copernicus DEM terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the notices with these media. No source datasets are bundled.
+
+## Godot editor and geographic sample
+
+The Windows editor embeds Godot 4.5.1. Open Credits inside the executable for the engine license and component notices. See [Godot licensing](https://godotengine.org/license/) and [the upstream copyright inventory](https://github.com/godotengine/godot/blob/4.5.1-stable/COPYRIGHT.txt).
+
+The executable embeds a transformed terrain grid for South Korea. The source archive and Git tree omit the generated grid. The elevation, land cover, country outline and road mask were reprojected, resampled and stylized. The same [credits](docs/map-credits.txt) apply to this grid and the Korean screenshots and video. Copy them with derivatives. Vegetation, building instances and brush edits are illustrative.

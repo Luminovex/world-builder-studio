@@ -34,3 +34,9 @@ secrets*
 credentials*
 .idea/
 .vscode/
+
+.godot/
+*.wbs
+*.exe
+*.pck
+*.uid

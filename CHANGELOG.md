@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Ship an offline Godot 4 Windows editor with a South Korea sample, procedural islands, variable terrain detail, camera controls, illumination and brushes.
+- Export tiled PNG renders, R16 heightmaps, GLB and OBJ terrain and geographic point samples.
+- Keep the 2D country builder available as GeoBuilder.exe. It now writes terrain.wbs.
+- Replace the site walkthrough with a 40-second tour of Korea and an island generated with seed 42.
+
 ## 0.2.0
 
 - Build and view a country in one workspace with live render previews, stage counters and source coverage.

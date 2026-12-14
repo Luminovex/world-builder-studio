@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>World Builder Studio · Offline map tools by Luminovex</title>
-<meta name="description" content="Build, inspect and verify offline map packages. A free Windows desktop app and Python CLI with a South Korea walkthrough and an offline island demo.">
+<title>World Builder Studio · 3D terrain editor by Luminovex</title>
+<meta name="description" content="Explore South Korea in 3D, generate islands and export terrain in Godot 4. Free standalone Windows editor.">
 <link rel="icon" href="mark.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f4eb;color:#092d30;font:17px/1.55 'Segoe UI',Arial,sans-serif}a{color:inherit;text-underline-offset:4px}a:hover{color:#188477}a:focus-visible,button:focus-visible{outline:3px solid #f69d31;outline-offset:5px}
@@ -20,19 +20,19 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(58px,6.45vw,91px);letter-spacing:-.075em;
 <nav><a href="#demo">Watch demo</a><a href="https://github.com/Luminovex/world-builder-studio#readme">Guide</a><a href="https://github.com/Luminovex/world-builder-studio">GitHub ↗</a></nav></header>
 <main>
 <section class="wrap hero">
-<div><div class="tag">v0.2.0 &nbsp; / &nbsp; Windows x64</div>
+<div><div class="tag">v0.3.0 &nbsp; / &nbsp; Windows x64</div>
 <h1>World Builder<br><span>Studio</span></h1>
-<p class="lead">Turn terrain, roads and land cover into offline maps. Preview each layer of detail and verify the files before you share them.</p>
-<div class="actions"><a class="cta" href="https://github.com/Luminovex/world-builder-studio/releases/download/v0.2.0/WorldBuilderStudio.exe"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12M5 8l5 5 5-5M2 13v5h16v-5"/></svg>Download for Windows</a><a href="#demo">Watch 35s demo ↓</a></div>
-<p class="fine">Free · MIT · English / Русский<br>Unsigned launcher. First run downloads Python and libraries.<br><a href="https://github.com/Luminovex/world-builder-studio/releases/tag/v0.2.0">Checksums, source and release notes</a></p></div>
-<figure><img src="terrain.svg" alt="Illustrated contour model of a mountainous island with a blue lake"><figcaption class="cap"><span>01 / Terrain study</span><span>Illustration · synthetic</span></figcaption></figure>
+<p class="lead">Fly over South Korea in 3D, sculpt a ridge or grow an island from a seed. Export terrain for your next game.</p>
+<div class="actions"><a class="cta" href="https://github.com/Luminovex/world-builder-studio/releases/download/v0.3.0/WorldBuilderStudio.exe"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12M5 8l5 5 5-5M2 13v5h16v-5"/></svg>Download for Windows</a><a href="#demo">Watch 40s demo ↓</a></div>
+<p class="fine">Free · MIT code · English / Русский<br>Standalone 3D app · Unsigned · South Korea included<br>Godot 4 · No Python or network required.<br><a href="https://github.com/Luminovex/world-builder-studio/releases/tag/v0.3.0">Checksums, source and release notes</a></p></div>
+<figure><img src="mountains.png" style="border-radius:16px" alt="South Korean terrain in the Godot viewport"><figcaption class="cap"><span>South Korea / Godot 4</span><span>Stylized 3D terrain</span></figcaption></figure>
 </section>
-<section id="demo" class="dark"><div class="wrap demo"><div><div class="num">Desktop walkthrough · 00:35</div><h2>Build South Korea.</h2><p>Watch Studio build South Korea from cached geographic data. Follow the live render, trace a line, adjust the colors and export a PNG in one workspace.</p><p><a href="map-credits.txt">Map data and credits</a></p><br><a href="walkthrough.mp4?v=020" download>Save the silent demo with captions ↓</a></div>
-<video controls playsinline preload="metadata" poster="korea.png" aria-label="Building, annotating and rendering South Korea in Studio"><source src="walkthrough.mp4?v=020" type="video/mp4"><a href="walkthrough.mp4?v=020">Open MP4</a></video></div></section>
+<section id="demo" class="dark"><div class="wrap demo"><div><div class="num">Desktop walkthrough · 00:40</div><h2>From coast to ridge.</h2><p>Fly across South Korea, raise the terrain and generate an island. The Korean relief uses Copernicus elevation data. Trees and buildings are procedural.</p><p><a href="map-credits.txt">Map data and credits</a></p><br><a href="walkthrough.mp4?v=030" download>Save the silent demo with captions ↓</a></div>
+<video controls playsinline preload="metadata" poster="studio3d.png" aria-label="South Korea in 3D, terrain sculpting and a procedural island"><source src="walkthrough.mp4?v=030" type="video/mp4"><a href="walkthrough.mp4?v=030">Open MP4</a></video></div></section>
 <section class="wrap steps" aria-label="Map workflow">
-<article><span class="num">01 / Prepare</span><h3>Choose a country</h3><p>Search by name or ISO code. Allow network access for the first build. Reuse a populated cache offline.</p></article>
-<article><span class="num">02 / Recover</span><h3>Retry a stopped job</h3><p>Open History and retry in a fresh folder. Studio keeps the old run so you can inspect what happened.</p></article>
-<article><span class="num">03 / Share</span><h3>Review the credits</h3><p>Check CREDITS.txt and the <a href="https://github.com/Luminovex/world-builder-studio/blob/v0.2.0/THIRD_PARTY.md">source terms</a> before sharing. Map data has its own licensing requirements.</p></article>
+<article><span class="num">01 / Prepare</span><h3>Choose a world</h3><p>Start with Korea or a procedural island. For other countries, use the optional <a href="https://github.com/Luminovex/world-builder-studio/releases/download/v0.3.0/GeoBuilder.exe">Geo Builder</a> and open its terrain.wbs file.</p></article>
+<article><span class="num">02 / Sculpt</span><h3>Shape the terrain</h3><p>Orbit with the right mouse button. Choose a brush and drag to paint. Render up to 4K in one PNG or 8K and 16K as tiles.</p></article>
+<article><span class="num">03 / Share</span><h3>Review the credits</h3><p>Check map credits and the <a href="https://github.com/Luminovex/world-builder-studio/blob/v0.3.0/THIRD_PARTY.md">source terms</a> before sharing. Map data has its own licensing requirements.</p></article>
 </section></main>
 <footer class="wrap"><strong>World Builder Studio · Luminovex</strong><nav><a href="https://github.com/Luminovex/world-builder-studio/issues/new/choose">Report a problem</a><a href="https://github.com/Luminovex/world-builder-studio/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Luminovex/world-builder-studio/blob/main/LICENSE">MIT license</a></nav></footer>
 </body></html>

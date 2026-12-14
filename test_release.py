@@ -139,6 +139,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(image.getpixel((0,0)), (48,48,48))
         self.assertEqual(source.getpixel((60,40)), (96,96,96))
 
+    def test_terrain_buffer(self):
+        import numpy as np
+        import json
+        from shapely.geometry import box
+        from terrain3d import write_terrain
+        target = self.root / "terrain.wbs"
+        write_terrain(target,box(0,0,1,1),[],[],(0,0,1,1),"EPSG:4326",
+                      np.ones((8,8),"u1"),np.full((16,16),123,"f4"),1025)
+        with target.open("rb") as f:
+            meta = json.loads(f.readline())
+            self.assertEqual(meta["size"],1025)
+            data = f.read()
+        self.assertEqual(len(data),1025*1025*4)
+        self.assertEqual(np.frombuffer(data,"<u2")[512*1025+512],123)
+        self.assertEqual(data[2*1025**2],255)
+
     def test_credit_inventory(self):
         from world_builder import export_credits
         shared=dict(name="Example",url="https://example.org",license="MIT",credit="A",licenseUrl="urn:test")

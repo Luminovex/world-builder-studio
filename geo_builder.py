@@ -177,12 +177,14 @@ def grid_cells(geometry,spacing):
                 yield lat,lon
 
 
-def terrain(cache,land,native,crs,bounds,size,report,sources):
+def terrain(cache,land,native,crs,bounds,size,report,sources,dem_only=False):
     grid=from_bounds(*bounds,*size)
     region=rasterize([native],out_shape=size[::-1],transform=grid,dtype="uint8").astype(bool)
     raw=np.zeros(size[::-1],np.uint8)
     dem=np.full(size[::-1],np.nan,np.float32)
     for name,spacing,data,method,fill in (("landCover",3,raw,Resampling.nearest,0),("elevation",1,dem,Resampling.bilinear,np.nan)):
+        if dem_only and name=="landCover":
+            continue
         cells=list(grid_cells(land,spacing))
         count_limit=36
         for n,(lat,lon) in enumerate(cells[:count_limit]):
@@ -353,6 +355,17 @@ def generate(args,target):
         print(f"{info['name']}: cover and relief, grid {size[0]} x {size[1]}",flush=True)
         water,built,roads=layer_vectors(shared,land,report,sources)
         labels,dem=terrain(shared,land,native,crs,bounds,size,report,sources)
+        from terrain3d import write_terrain
+        grid_size = getattr(args,"terrain_size",1025)
+        hq_labels,hq_dem = labels,dem
+        if grid_size>1025:
+            hq_report={"coverage":{},"missing":[]}
+            _,hq_dem=terrain(shared,land,native,crs,bounds,(grid_size,grid_size),hq_report,[],dem_only=True)
+            hq_report["coverage"]["landCover"]=report["coverage"]["landCover"]
+            report["terrain3D"]=hq_report
+            print("3D coverage",hq_report["coverage"],flush=True)
+        write_terrain(target/'terrain.wbs',land,roads,water,bounds,crs,hq_labels,hq_dem,grid_size)
+        del hq_labels,hq_dem
         low=map_style("low",True)
         vector={"border":flattened_path(land.simplify(.00008,preserve_topology=True),"Polygon"),
                 "water":"".join(flattened_path(p,"Polygon") for p in water),
@@ -427,6 +440,7 @@ def main():
     parser.add_argument("--ultra-mib",type=int,choices=range(2,33),default=12)
     parser.add_argument("--photo-cities",type=int,choices=range(0,26),default=4)
     parser.add_argument("--cities-file",type=Path,help="Optional JSON list of cities, in priority order")
+    parser.add_argument("--terrain-size",type=int,choices=(1025,2049,4097),default=1025)
     parser.add_argument("--standard-mib",type=int,choices=range(2,33),default=12)
     parser.add_argument("--source-mib",type=int,choices=range(16,257),default=96)
     parser.add_argument("--photo-source-mib",type=int,choices=range(1,257),default=160)

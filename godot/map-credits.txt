@@ -1,0 +1,19 @@
+01    /    SOUTH KOREA     ·     Resampled and stylized in World Builder Studio
+Natural Earth via geoBoundaries gbOpen, Natural Earth roads, lakes and urban areas
+Public domain  ·  naturalearthdata.com  ·  geoboundaries.org
+GeoNames country and place data  ·  geonames.org  ·  CC BY 4.0
+
+02    /    LAND COVER     ·     Resampled and styled
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+processed by ESA WorldCover consortium
+esa-worldcover.org/en/data-access  ·  https://creativecommons.org/licenses/by/4.0/
+
+03    /    ELEVATION     ·     Shaded relief
+produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence
+and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+https://registry.opendata.aws/copernicus-dem/
+
+Map imagery and third-party data retain their respective terms.
+The MIT license applies to Studio code.
+Godot Engine · https://godotengine.org/license/
+Procedural buildings, trees and terrain edits do not represent surveyed features.

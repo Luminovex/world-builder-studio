@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("World Builder Studio")]
-[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 [assembly: AssemblyCompany("Luminovex")]
 
 static class StudioLauncher {
@@ -41,7 +41,7 @@ static class StudioLauncher {
         status("Downloading the private Python runtime from GitHub...");
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         using (var client = new WebClient()) {
-            client.Headers.Add("User-Agent", "WorldBuilderStudio/0.2.0");
+            client.Headers.Add("User-Agent", "WorldBuilderStudio/0.3.0");
             client.DownloadFile(Runtime,archive);
         }
         using (var hash = SHA256.Create())
@@ -70,7 +70,7 @@ static class StudioLauncher {
         try {
             if (!Environment.Is64BitOperatingSystem) throw new Exception("Windows x64 required.");
             string root=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"WorldBuilderStudio");
-            string dest=Path.Combine(root,"app-0.2.0");
+            string dest=Path.Combine(root,"app-0.3.0");
             Directory.CreateDirectory(root);
             using (var mutex=new Mutex(false,"Local\\Luminovex.WorldBuilderStudio.Setup.010")) {
                 try { if (!mutex.WaitOne(0)) throw new Exception("Another setup is running."); }

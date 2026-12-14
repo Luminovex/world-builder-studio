@@ -1,4 +1,4 @@
-01    /    SOUTH KOREA     ·     Rendered, recolored and annotated in World Builder Studio
+01    /    SOUTH KOREA     ·     Resampled and stylized in World Builder Studio
 Natural Earth via geoBoundaries gbOpen, Natural Earth roads, lakes and urban areas
 Public domain  ·  naturalearthdata.com  ·  geoboundaries.org
 GeoNames country and place data  ·  geonames.org  ·  CC BY 4.0
@@ -15,3 +15,5 @@ https://registry.opendata.aws/copernicus-dem/
 
 Map imagery and third-party data retain their respective terms.
 The MIT license applies to Studio code.
+Godot Engine · https://godotengine.org/license/
+Procedural buildings, trees and terrain edits do not represent surveyed features.

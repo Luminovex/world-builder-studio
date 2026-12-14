@@ -2,24 +2,60 @@
 
 # World Builder Studio
 
-**Luminovex · 0.2.0 · Windows x64 · Python 3.12**
+**Luminovex · 0.3.0 · Windows x64 · Godot 4.5.1**
 
-Build offline maps from geographic layers, inspect the results and ship ZIP packages with a SHA-256 manifest. The desktop app and command-line tools run independently. The desktop app supports English and Russian. The demo works without a network connection after setup.
+[Download the 3D editor](https://github.com/Luminovex/world-builder-studio/releases/download/v0.3.0/WorldBuilderStudio.exe) · [Watch the tour](https://luminovex.github.io/world-builder-studio/#demo) · [Release and SHA-256 checksums](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.3.0)
 
-![South Korea in the map workspace](docs/korea.png)
+![South Korea in the Godot workspace](docs/studio3d.png)
 
-[Map credits for the screenshots and walkthrough](docs/map-credits.txt)
+The standalone editor opens a stylized 3D map of South Korea offline. No setup, API key or Python installation is needed. The unsigned Windows executable targets modern graphics hardware with Vulkan support. Verify the SHA-256 hash before starting. Use **EN / RU** to change languages.
 
-## Windows quick start
+### Build and edit
 
-[Download WorldBuilderStudio.exe](https://github.com/Luminovex/world-builder-studio/releases/download/v0.2.0/WorldBuilderStudio.exe) · [Project and video](https://luminovex.github.io/world-builder-studio/) · [Release files and checksums](https://github.com/Luminovex/world-builder-studio/releases/tag/v0.2.0)
+- Orbit with right drag, zoom with the wheel and pan with left drag in Navigate mode. Use WASD to move, Q/E for height and Shift for speed. Switch to 2D for a north-up orthographic view.
+- Choose **Procedural**, enter a seed and press **Generate world**. A river, lake, woodland, dry areas, hills, roads and built-up areas are generated from noise and placement rules. This is a stylized model. The roads do not provide routing.
+- Select a brush and drag to raise or lower terrain, mark roads, add forest or buildings, carve water or paint meadow. Undo retains eight strokes. Generating another world or exiting discards edits. Export first.
+- Select 1×, 2× or 4× detail before generating. The base editing grid has 1025 samples per side. The closest terrain tiles can use 2049 or 4097 samples per side across the world when source data permits. Distant tiles simplify automatically. High detail can cause pauses on tile changes. Procedural fine detail comes from seeded noise.
+- The Korea example has a 4097-square resampled elevation grid. Relief is vertically exaggerated and smoothed. Land cover is resampled from a coarser working grid. Trees and buildings are generated. The scene is unsuitable for navigation, surveying or engineering. **Show filled cells** highlights missing inputs in magenta on the editing grid.
 
-1. Use Windows 10 22H2 or Windows 11 x64 with .NET Framework 4.8 and Windows tar.exe. This is an unsigned online launcher. Verify the download with PowerShell `Get-FileHash .\WorldBuilderStudio.exe` against SHA256SUMS.txt.
+### Export
+
+Files are saved in Documents/WorldBuilderStudio/Exports. **Render PNG** captures the center square of the view without the interface. **Export layer** writes one of the following formats.
+
+| Format | Content |
+| --- | --- |
+| PNG atlas | North-up color map from the editing grid |
+| R16 | Little-endian unsigned height samples. Multiply by 300/65535 and subtract 5 to recover scene height units |
+| GLB | Terrain mesh with vertex colors, 513 samples per side plus edge skirts |
+| OBJ | Terrain geometry, 513 samples per side |
+| GeoJSON | Road and urban grid points in WGS84 for geographic worlds only |
+
+PNG and R16 support 1024, 2048 and 4096 in one file. 8192 and 16384 use 2×2 or 4×4 tiles of 4096, numbered by column and row from the upper left. Output resolution does not increase source accuracy. Meshes exclude instanced scenery and water. Use GLB in Blender or Godot, or convert and import the terrain into Unity or Unreal using your engine's import settings. No engine-specific plugins are included.
+
+### Build the 3D editor from source
+
+Use Godot 4.5.1 Standard. Open godot/project.godot and run it to start with the offline procedural island. Generated geographic datasets are excluded from Git. For the Korean scene, first install the Python dependencies described below, then run the commands from the repository root. External providers may change. Check the coverage report and rights before redistributing data.
+
+    python geo_builder.py KR --photos none --terrain-size 4097 --output output/terrain
+    Copy-Item output/terrain/kr/terrain.wbs godot/korea.wbs
+
+Download the matching Windows x64 Godot editor and export templates from [Godot builds](https://github.com/godotengine/godot-builds/releases/tag/4.5.1-stable). Extract the release template from the TPZ archive and run PowerShell with the actual paths.
+
+    ./windows/build3d.ps1 -Godot C:/tools/Godot_v4.5.1-stable_win64_console.exe -Template C:/tools/templates/windows_release_x86_64.exe -Korea godot/korea.wbs
+
+Omit -Korea for a procedural build. Run the console editor with --headless --path godot -- --smoke to test generation and export. See [map credits](docs/map-credits.txt) and [third-party notices](THIRD_PARTY.md). MIT covers original code. The engine, geographic data and rendered media retain their own terms.
+
+## Optional Geo Builder for other countries
+
+[Download GeoBuilder.exe](https://github.com/Luminovex/world-builder-studio/releases/download/v0.3.0/GeoBuilder.exe). This separate Python-based 2D tool builds geographic packages. After a country build, open its terrain.wbs in the 3D editor. The default country grid is 1025. The CLI also supports --terrain-size 2049 and 4097. Higher settings may require more downloads and RAM. Check report.json for gaps.
+
+
+1. Use Windows 10 22H2 or Windows 11 x64 with .NET Framework 4.8 and Windows tar.exe. This is an unsigned online launcher. Verify the download with PowerShell `Get-FileHash .\GeoBuilder.exe` against SHA256SUMS.txt.
 2. Run the EXE. On first use it downloads a private Python 3.12 runtime from GitHub and hash-checked wheels from PyPI. Allow about 1 GB of free space plus map storage. It does not require a system Python installation or change PATH. Keep the EXE for subsequent offline launches.
 3. Click **Build demo**. Open **Workspace** to compare views, **Verify SHA-256** to check the archive and **Open folder** to inspect CREDITS.txt. This file flags incomplete credits for manual review.
 4. To retry a stopped job, select it under **History** and click **Retry in new folder**. Check the original settings before confirming. This restores the job options, including network mode, and keeps the previous run. Older history entries without recorded options cannot be retried.
 
-The launcher installs under `%LOCALAPPDATA%\WorldBuilderStudio\app-0.2.0`. Its default output is the sibling `maps` folder. To uninstall, close Studio, back up any maps, then remove the EXE and only the versioned application directory. Failed setups may leave separate `setup-*` folders. Check their contents before removal.
+The launcher installs under `%LOCALAPPDATA%\WorldBuilderStudio\app-0.3.0`. Its default output is the sibling `maps` folder. To uninstall, close Studio, back up any maps, then remove the EXE and only the versioned application directory. Failed setups may leave separate `setup-*` folders. Check their contents before removal.
 
 ## Map workspace
 
@@ -78,7 +114,7 @@ Run `.\.venv\Scripts\python.exe -m unittest -v` and then `.\.venv\Scripts\python
 
 ## Build the Windows launcher
 
-Run `.\windows\build.ps1 -Python .\.venv\Scripts\python.exe` from PowerShell. The script uses the .NET Framework 4.x C# compiler and embeds an explicit list of files. The output is `dist/WorldBuilderStudio.exe`. Pass `--self-test` for an unattended installation and test run. First use requires internet access even in test mode. Release ZIPs are normalized. Compiling the launcher again can produce a different executable hash.
+Run `.\windows\build.ps1 -Python .\.venv\Scripts\python.exe` from PowerShell. The script uses the .NET Framework 4.x C# compiler and embeds an explicit list of files. The output is `dist/GeoBuilder.exe`. Pass `--self-test` for an unattended installation and test run. First use requires internet access even in test mode. Release ZIPs are normalized. Compiling the launcher again can produce a different executable hash.
 
 ## Rights and support
 

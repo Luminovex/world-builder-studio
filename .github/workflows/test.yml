@@ -28,5 +28,17 @@ jobs:
         shell: pwsh
         run: |
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "wbs-smoke"
-          $process = Start-Process -FilePath .\dist\WorldBuilderStudio.exe -ArgumentList '--self-test' -Wait -PassThru -WindowStyle Hidden
+          $process = Start-Process -FilePath .\dist\GeoBuilder.exe -ArgumentList '--self-test' -Wait -PassThru -WindowStyle Hidden
           if ($process.ExitCode -ne 0) { throw "Launcher tests failed" }
+      - name: Test standalone Godot generation and exporters
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "godot.zip"
+          $dest = Join-Path $env:RUNNER_TEMP "godot"
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_win64.exe.zip" -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne "defccc78669e644861b4247626b01ae362cd9f23975edf19c8bfd2eb1f6a1783") { throw "Unexpected Godot binary" }
+          Expand-Archive $zip $dest
+          $env:WBS_TEST_DIR = Join-Path $env:RUNNER_TEMP "terrain-checks"
+          $engine = (Get-ChildItem $dest -Filter "*_console.exe").FullName
+          & $engine --headless --path godot -- --smoke
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path "$env:WBS_TEST_DIR/test.glb")) { throw "Godot smoke test failed" }
